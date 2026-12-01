@@ -75,6 +75,8 @@ bash -n "$ROOT_DIR/scripts/check.sh"
 "$PYTHON" "$ROOT_DIR/vendor/marinos/audit-h1.py" "$ROOT_DIR" --fail
 # Card styles come from Marin UI (1.42.0); this lists copies and redrawn card surfaces and must list nothing.
 "$PYTHON" "$ROOT_DIR/vendor/marinos/audit-cards.py" "$ROOT_DIR" --fail
+# Heading levels, form field names and the main landmark (App Shell 2.11.0); it must list no problems.
+"$PYTHON" "$ROOT_DIR/vendor/marinos/audit-a11y.py" "$ROOT_DIR" --fail
 # Every file marin-data gives this app is a copy. Skipped when marin-data is not next to this repo.
 if [[ -f "$ROOT_DIR/../marin-data/scripts/sync_copies.py" ]]; then
   "$PYTHON" "$ROOT_DIR/../marin-data/scripts/sync_copies.py" "$ROOT_DIR" --check
