@@ -170,7 +170,7 @@ def wait_for_link(page, expected: str | None = None) -> str:
         "expected => { const out = document.querySelector('#final-url'); "
         "return !document.querySelector('#preview-ready').hidden && out.textContent "
         "&& (expected === null || out.textContent === expected) "
-        "&& !document.querySelector('#copy-link-primary').disabled; }",
+        "&& !!document.querySelector('#copy-link-primary button'); }",
         arg=expected,
     )
     return final_link(page)
@@ -322,7 +322,7 @@ def check_basics_and_tracking(context, base_url: str) -> None:
         base = "https://hhs.marincounty.gov/services/apply?lang=en#start"
         fill_link(page, base)
         link = wait_for_link(page, expected_link(base, [("utm_source", "marin-county"), ("via", "link")]))
-        require(page.locator("#copy-link-primary").get_attribute("data-copy-value") == link, "Copy link value differs")
+        require(page.locator("#copy-link-primary").evaluate("g => g.formats.links ? g.formats.links.make() : ''") == link, "Copy link value differs")
         require(page.locator("#scan-note").is_hidden() and page.locator("#size-note").is_hidden(),
                 "QR-only notes show in Link mode")
 
@@ -561,7 +561,7 @@ def check_many_links(context, base_url: str, folder: Path) -> None:
         require(rows.nth(0).locator("td").nth(1).text_content() == first, "First link differs")
         require("secure HTTPS" in rows.nth(2).text_content(), "HTTP problem is missing")
         require(FORBIDDEN in rows.nth(3).text_content(), "Outside website problem is missing")
-        require(page.locator("#bulk-copy").get_attribute("data-copy-value").count("\n") == 2, "Copy all links value differs")
+        require(page.locator("#bulk-copy").evaluate("g => g.formats.links ? g.formats.links.make() : ''").count("\n") == 2, "Copy all links value differs")
         path = download_to(page, "#bulk-csv", folder, "links.csv")
         table = csv_rows(path)
         require(table[0] == ["Web address", "Your link", "Status", "Problem"], "CSV header differs")
@@ -619,7 +619,7 @@ def check_stats(context, base_url: str, folder: Path) -> None:
         page.locator("#stats-period").select_option("7")
         page.locator("#stats-agency").select_option("ag-14")
         page.wait_for_function("() => location.search.includes('agency=ag-14') && location.search.includes('period=7')")
-        shared = page.locator("#stats-copy-link").evaluate("button => (button.dispatchEvent(new PointerEvent('pointerdown')), button.dataset.copyValue)")
+        shared = page.evaluate("() => location.href")
         require("view=stats" in shared and "period=7" in shared and "agency=ag-14" in shared, f"Shared address differs: {shared}")
         require(any("filter_param=agency" in call for call in calls), "The agency filter was not sent")
         require(all(call.startswith("GET ") for call in calls), "The app made a request that is not read-only")

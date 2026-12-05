@@ -323,7 +323,7 @@
                   </select>
                   <button id="download" type="button" class="primary">Download</button>
                 </div>
-                <button id="copy-link-primary" type="button" class="action-button" data-icon="link" data-copy-value="" data-copy-announce="Link copied">Copy link</button>
+                <marin-actions id="copy-link-primary" context="section" actions="copy" copy="links" item="your link"></marin-actions>
               </div>
               </div>
 
@@ -339,7 +339,7 @@
                   </table>
                 </div>
                 <div class="app-actions qr-actions">
-                  <button id="bulk-copy" type="button" class="primary" data-copy-value="" data-copy-announce="Links copied">Copy all links</button>
+                  <marin-actions id="bulk-copy" context="section" actions="copy" copy="links" item="all links"></marin-actions>
                   <button id="bulk-csv" type="button" class="action-button" data-icon="download">Download CSV</button>
                 </div>
               </div>
@@ -348,13 +348,13 @@
               <h4>Previous short link</h4>
               <p class="app-help-text"><strong>Out of date.</strong> This link belongs to earlier form details. It has not been changed.</p>
               <p id="short-prior-url" class="short-destination"></p>
-              <button id="short-prior-copy" type="button" class="action-button" data-copy-value="" data-copy-announce="Previous link copied">Copy previous link</button>
+              <marin-actions id="short-prior-copy" context="section" actions="copy" copy="links" item="the previous link"></marin-actions>
             </section>
             <section id="short-bulk-prior" class="short-previous" hidden>
               <h4>Previous batch</h4>
               <p class="app-help-text"></p>
               <div class="app-actions">
-                <button id="short-bulk-prior-copy" type="button" class="action-button" data-copy-value="" data-copy-announce="Previous batch copied">Copy previous short links</button>
+                <marin-actions id="short-bulk-prior-copy" context="section" actions="copy" copy="links" item="the previous short links"></marin-actions>
                 <button id="short-bulk-prior-csv" type="button" class="action-button">Download previous CSV</button>
               </div>
             </section>
@@ -404,8 +404,7 @@
             <p id="stats-short-code-error" role="alert" class="app-error" hidden></p>
           </div>
 
-          <div class="ml-stats-actions action-group" role="group" aria-label="Share or save these numbers">
-            <button id="stats-copy-link" type="button" class="action-button" data-icon="link" data-copy-value="" data-copy-announce="Link copied">Copy link</button>
+          <div class="ml-stats-actions action-group" role="group" aria-label="Save these numbers">
             <button id="stats-csv" type="button" class="action-button" data-icon="download" disabled>Download CSV</button>
           </div>
 

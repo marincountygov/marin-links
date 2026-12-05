@@ -318,7 +318,7 @@ class MarinQrStaticTests(unittest.TestCase):
     def test_via_label_send_date_print_size_bulk_and_stats_sharing(self) -> None:
         parser = SourceParser(self.html)
         for element_id in ("many-addresses", "bulk-urls", "bulk-copy", "bulk-csv", "tracking-date",
-                           "download-size", "size-note", "stats-copy-link", "stats-csv", "stats-via-chart"):
+                           "download-size", "size-note", "stats-csv", "stats-via-chart"):
             self.assertIn(element_id, parser.elements)
         self.assertIn('{ name: "via", value: isQrMode() ? "qr" : "link" }', self.app_js)
         self.assertIn("261023", self.html)
