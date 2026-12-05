@@ -89,7 +89,6 @@
       const params = new URLSearchParams(window.location.search);
       if (state.tab === "stats") {
         const address = new URL(statsAddress());
-        refs.copyLink.dataset.copyValue = address.href;
         window.history.replaceState(null, "", `${address.pathname}${address.search}${window.location.hash}`);
       } else {
         params.delete("view");
@@ -749,7 +748,6 @@
     refs.link.addEventListener("change", () => { state.pendingLink = ""; void loadStats(); });
     refs.agency.addEventListener("change", () => void loadStats());
     refs.csv.addEventListener("click", downloadCsv);
-    refs.copyLink.addEventListener("pointerdown", syncUrl);
     refs.parameter.addEventListener("change", () => void loadParameterValues());
     refs.panelStats.querySelectorAll("[data-chart-download]").forEach((button) => {
       button.addEventListener("click", () => downloadChartPng(button.dataset.chartDownload));
@@ -793,7 +791,6 @@
       link: byId("stats-link"),
       agency: byId("stats-agency"),
       csv: byId("stats-csv"),
-      copyLink: byId("stats-copy-link"),
       viaCanvas: byId("stats-via-chart"),
       parameter: byId("stats-parameter"),
       status: byId("stats-status"),

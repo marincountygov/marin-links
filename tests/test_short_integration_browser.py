@@ -132,7 +132,7 @@ def test_long_and_single(h):
     p.locator('#length-short').check()
     h.wait()
     require(p.locator('#short-create').is_visible() and p.locator('#short-create').is_enabled(), 'Short action unavailable')
-    require(p.locator('#final-url').text_content() == '' and p.locator('#copy-link-primary').is_disabled(), 'Short generated before click')
+    require(p.locator('#final-url').text_content() == '' and p.locator('#copy-link-primary button').count() == 0, 'Short generated before click')
     require(len(h.calls()) == 0, 'Choosing Short made a POST')
     p.locator('#short-create').click()
     p.wait_for_function("() => document.querySelector('#final-url')?.textContent.endsWith('test000001')")
@@ -147,12 +147,12 @@ def test_long_and_single(h):
     require(record['payload']['destination']==decoded, 'Final parameterized URL differs from Long output')
     require(record['payload']['channel']=='other' and record['payload']['label']=='', 'Unexpected metadata')
     require(16 <= len(record['key']) <= 128 and all(c.isalnum() or c in '_-' for c in record['key']), 'Invalid request key')
-    require(p.locator('#copy-link-primary').get_attribute('data-copy-value') == (SERVER['url'] + 'test000001'),'Copy link differs')
+    require(p.locator('#copy-link-primary').evaluate("g => g.formats.links ? g.formats.links.make() : ''") == (SERVER['url'] + 'test000001'),'Copy link differs')
     p.locator('#destination-url').fill('https://marincounty.gov/other')
     h.wait()
     require(len(h.calls()) == 1, 'Typing registered a second URL')
-    require(p.locator('#final-url').text_content()=='' and p.locator('#copy-link-primary').is_disabled(), 'Stale URL is current')
-    require(p.locator('#short-prior').is_visible() and p.locator('#short-prior-copy').get_attribute('data-copy-value').endswith('test000001'), 'Prior link unavailable')
+    require(p.locator('#final-url').text_content()=='' and p.locator('#copy-link-primary button').count() == 0, 'Stale URL is current')
+    require(p.locator('#short-prior').is_visible() and p.locator('#short-prior-copy').evaluate("g => g.formats.links ? g.formats.links.make() : ''").endswith('test000001'), 'Prior link unavailable')
     p.locator('#destination-url').fill('https://hhs.marincounty.gov/?a=1&a=2#section')
     h.wait()
     require(p.locator('#final-url').text_content().endswith('test000001'), 'Matching creation not reused locally')
@@ -223,7 +223,7 @@ def test_qr_and_stale(h):
     require(decode_qr(svg_to_png(p, svg, 1200)) == expected, 'SVG export does not decode to the created short URL')
     p.locator('#destination-url').fill('https://marincounty.gov/health2')
     h.wait()
-    require(p.locator('#download').is_disabled() and p.locator('#copy-link-primary').is_disabled(), 'Stale QR remains available')
+    require(p.locator('#download').is_disabled() and p.locator('#copy-link-primary button').count() == 0, 'Stale QR remains available')
     require(p.locator('#short-prior').is_visible(), 'Prior QR-created URL disappeared')
     require(len(h.calls())==1, 'Editing caused another POST')
 
@@ -236,7 +236,7 @@ def test_dropped_response_retry(h):
     p.evaluate('window.__mockDropNext=true')
     p.locator('#short-create').click()
     p.wait_for_function("() => document.querySelector('#short-create').textContent.includes('Try again')")
-    require(len(h.calls())==1 and p.locator('#copy-link-primary').is_disabled(), 'Dropped response incorrectly confirmed a link')
+    require(len(h.calls())==1 and p.locator('#copy-link-primary button').count() == 0, 'Dropped response incorrectly confirmed a link')
     p.locator('#short-create').click()
     p.wait_for_function("() => document.querySelector('#final-url').textContent.endsWith('test000001')")
     require(len(h.calls())==2 and h.calls()[0]['key']==h.calls()[1]['key'], 'Uncertain retry changed the idempotency key')
@@ -315,7 +315,7 @@ def test_creation_denied(h):
     p.evaluate('window.__mockGlobalDenied=true')
     p.locator('#short-create').click()
     p.wait_for_function("() => document.querySelector('#short-status').textContent.includes('website or network')")
-    require(p.locator('#final-url').text_content() == '' and p.locator('#copy-link-primary').is_disabled(),
+    require(p.locator('#final-url').text_content() == '' and p.locator('#copy-link-primary button').count() == 0,
             'Denied creation generated a short URL')
     require('Authorization' not in h.calls()[0]['headers'], 'Unauthorized attempt included a secret')
     require(not h.errors, 'Browser errors: ' + str(h.errors))
@@ -340,7 +340,7 @@ def test_invalid_server_url(h):
     p.evaluate('window.__mockForeignNext=true')
     p.locator('#short-create').click()
     p.wait_for_function("() => document.querySelector('#short-status').textContent.includes('unexpected address')")
-    require(p.locator('#final-url').text_content() == '' and p.locator('#copy-link-primary').is_disabled(),
+    require(p.locator('#final-url').text_content() == '' and p.locator('#copy-link-primary button').count() == 0,
             'A short URL from another hostname was shown as valid')
     require(len(h.calls()) == 1, 'Unexpected creation requests after invalid server response')
     require(not h.errors, 'Browser errors: ' + str(h.errors))
@@ -395,9 +395,9 @@ def test_late_server_response(h):
     p.locator('#short-create').click()
     p.locator('#destination-url').fill('https://marincounty.gov/new')
     p.wait_for_function("() => document.querySelector('#short-prior') && !document.querySelector('#short-prior').hidden")
-    require(p.locator('#final-url').text_content() == '' and p.locator('#copy-link-primary').is_disabled(),
+    require(p.locator('#final-url').text_content() == '' and p.locator('#copy-link-primary button').count() == 0,
             'Late response was treated as the current destination')
-    require(p.locator('#short-prior-copy').get_attribute('data-copy-value') == (SERVER['url'] + 'test000001'),
+    require(p.locator('#short-prior-copy').evaluate("g => g.formats.links ? g.formats.links.make() : ''") == (SERVER['url'] + 'test000001'),
             'Created link disappeared instead of being shown as the prior result')
     require(not h.errors, 'Browser errors: ' + str(h.errors))
 
@@ -446,13 +446,13 @@ def test_batch(h):
         'Fresh baseline tracking labels were not kept in the Short batch'
     )
     require(p.locator('#bulk-rows tr').nth(1).text_content().find('Needs correction')>=0,'Bad row not marked')
-    require(p.locator('#bulk-copy').get_attribute('data-copy-value').count('\n')==1,'Copy contains uncreated links')
+    require(p.locator('#bulk-copy').evaluate("g => g.formats.links ? g.formats.links.make() : ''").count('\n')==1,'Copy contains uncreated links')
     require(p.locator('#short-bulk-retry').is_hidden(),'Batch retry incorrectly available')
     # Changing after creation must preserve the previous batch instead of silently reusing its links.
     p.locator('#bulk-urls').fill('https://marincounty.gov/three')
     h.wait()
     require(p.locator('#short-bulk-prior').is_visible(), 'Previous batch not retained')
-    require(p.locator('#short-bulk-prior-copy').get_attribute('data-copy-value').count('\n')==1,'Previous batch links not copyable')
+    require(p.locator('#short-bulk-prior-copy').evaluate("g => g.formats.links ? g.formats.links.make() : ''").count('\n')==1,'Previous batch links not copyable')
 
 
 def test_batch_server_rejection_continues(h):
@@ -465,7 +465,7 @@ def test_batch_server_rejection_continues(h):
     p.wait_for_function("() => document.querySelector('#bulk-summary').textContent.includes('2 of 3')")
     require(len(h.calls())==3, 'A row-level server rejection stopped later eligible rows')
     require('Needs correction' in p.locator('#bulk-rows tr').nth(1).text_content(), 'Rejected row was not marked for correction')
-    require(p.locator('#bulk-copy').get_attribute('data-copy-value').count('\n')==1, 'Rejected row was included in Copy all')
+    require(p.locator('#bulk-copy').evaluate("g => g.formats.links ? g.formats.links.make() : ''").count('\n')==1, 'Rejected row was included in Copy all')
 
 
 def test_batch_global_denial_stops(h):
@@ -517,7 +517,7 @@ def test_batch_unknown_retry(h):
     p.wait_for_function("() => document.querySelector('#bulk-summary').textContent.includes('3 of 3')")
     require(len(h.calls())==4, 'Safe batch retry resent completed rows or skipped pending rows')
     require(h.calls()[1]['key']==first_key, 'Unknown batch row retry changed the request key')
-    require(p.locator('#bulk-copy').get_attribute('data-copy-value').count('\n')==2, 'Safe retry did not keep all confirmed results')
+    require(p.locator('#bulk-copy').evaluate("g => g.formats.links ? g.formats.links.make() : ''").count('\n')==2, 'Safe retry did not keep all confirmed results')
 
 
 def test_batch_rate_limit(h):
@@ -530,7 +530,7 @@ def test_batch_rate_limit(h):
     p.locator('#short-bulk-create').click()
     p.wait_for_function("() => document.querySelector('#short-bulk-retry') && !document.querySelector('#short-bulk-retry').hidden")
     require(len(h.calls())==3, 'Rate limited batch should stop after first 429')
-    require(p.locator('#bulk-copy').get_attribute('data-copy-value').count('\n')==1,'Rate limit lost earlier successful links')
+    require(p.locator('#bulk-copy').evaluate("g => g.formats.links ? g.formats.links.make() : ''").count('\n')==1,'Rate limit lost earlier successful links')
     require('Not attempted' in p.locator('#bulk-rows tr').nth(4).text_content(),'Unattempted row not labeled')
     first_rate_key=h.calls()[2]['key']
     p.evaluate('window.__mockRateAfter=null')

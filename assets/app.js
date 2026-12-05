@@ -248,7 +248,13 @@
   function setExportActionsEnabled(enabled) {
     refs.download.disabled = !enabled;
     refs.downloadFormat.disabled = !enabled;
-    refs.copyLink.disabled = !enabled;
+    setCopy(refs.copyLink, enabled ? state.finalUrl : "");
+  }
+
+  // Copy for the links this page made. The shell draws the button and says what happened; with nothing to copy it
+  // draws no button.
+  function setCopy(group, value) {
+    group.formats = value ? { links: { label: "text", as: "text", make: () => value } } : {};
   }
 
   // The Type choice is Link or QR code. "Add many web addresses" turns Link into a list of links.
@@ -346,7 +352,7 @@
     }
     refs.shortPrior.hidden = false;
     refs.shortPriorUrl.textContent = prior.result.shortUrl;
-    refs.shortPriorCopy.dataset.copyValue = prior.result.shortUrl;
+    setCopy(refs.shortPriorCopy, prior.result.shortUrl);
   }
 
   function showShortCandidate(payload, color, transparentBackground) {
@@ -1133,10 +1139,8 @@
     refs.canvasFrame.removeAttribute("data-transparent");
     refs.finalUrl.value = "";
     refs.finalUrl.textContent = "";
-    refs.copyLink.dataset.copyValue = "";
     state.bulkRows = [];
-    refs.bulkCopy.dataset.copyValue = "";
-    refs.bulkCopy.disabled = true;
+    setCopy(refs.bulkCopy, "");
     refs.bulkCsv.disabled = true;
     setExportActionsEnabled(false);
     syncDownloadControls();
@@ -1460,8 +1464,7 @@
     refs.bulkSummary.textContent = made.length === state.bulkRows.length
       ? `${made.length} ${made.length === 1 ? "link" : "links"} made.`
       : `${made.length} of ${state.bulkRows.length} links made. Fix the ones that show a problem.`;
-    refs.bulkCopy.dataset.copyValue = made.map((row) => row.link).join("\n");
-    refs.bulkCopy.disabled = made.length === 0;
+    setCopy(refs.bulkCopy, made.map((row) => row.link).join("\n"));
     refs.bulkCsv.disabled = state.bulkRows.length === 0;
     refs.previewEmpty.hidden = true;
     refs.previewReady.hidden = false;
@@ -1495,7 +1498,7 @@
     refs.shortBulkPrior.hidden = !isShortMode() || !isBulkMode() || links.length === 0;
     if (links.length) {
       refs.shortBulkPrior.querySelector("p").textContent = `${links.length} short links from your previous batch. These do not match the current form.`;
-      refs.previousBulkCopy.dataset.copyValue = links.join("\n");
+      setCopy(refs.previousBulkCopy, links.join("\n"));
     }
   }
 
@@ -1529,8 +1532,7 @@
       refs.bulkRowsBody.append(tr);
     });
     state.bulkRows = batch.rows;
-    refs.bulkCopy.dataset.copyValue = created.map((row) => row.link).join("\n");
-    refs.bulkCopy.disabled = created.length === 0;
+    setCopy(refs.bulkCopy, created.map((row) => row.link).join("\n"));
     refs.bulkCsv.disabled = false;
     refs.bulkSummary.textContent = batch.started
       ? `${created.length} of ${valid.length} eligible short links created.`
@@ -1707,7 +1709,6 @@
   function showLink(finalUrl) {
     refs.finalUrl.value = finalUrl;
     refs.finalUrl.textContent = finalUrl;
-    refs.copyLink.dataset.copyValue = finalUrl;
     refs.previewEmpty.hidden = true;
     refs.previewReady.hidden = false;
   }
