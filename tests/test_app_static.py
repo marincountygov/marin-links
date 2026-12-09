@@ -159,7 +159,7 @@ class MarinQrStaticTests(unittest.TestCase):
 
     def test_approved_text_changes_are_present(self) -> None:
         self.assertIn(
-            'app-description="Make a link or QR code for an approved Marin County website."',
+            'app-description="Make links and QR codes for County websites"',
             self.html,
         )
         self.assertIn('<h3 id="look-heading">Design</h3>', self.html)
