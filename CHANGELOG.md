@@ -8,10 +8,12 @@ All notable changes to Marin Links are documented here.
 
 - A simple QR code page at `?simply=qr`. It shows only the web address, the logo, and the finished code. The list of allowed websites appears only after one is refused.
 - `?simply=qr&dest=any` takes any secure website. Its codes go straight to the website and are not counted in Stats.
-- A "Non-Marin links" link at the bottom of "Which websites can I use?" opens the `?dest=any` page.
+- A "Non-Marin links" link at the bottom of "Official Marin County websites" opens the `?dest=any` page, which links back.
 
 ### Changed
 
+- "Which websites can I use?" is now "Official Marin County websites" and sits right below the web address.
+- The `?dest=any` page no longer shows the Create and Stats tabs.
 - QR code is now the default Type and comes before Link. Reset returns to it.
 - Tracking is in a section that starts closed. It opens by itself when one of its fields needs fixing.
 

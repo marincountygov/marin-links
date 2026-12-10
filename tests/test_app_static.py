@@ -70,10 +70,9 @@ class MarinQrStaticTests(unittest.TestCase):
         self.assertIn("hidden", parser.elements["destination-mode"])
         self.assertEqual(parser.elements["destination-mode"].get("role"), "status")
         self.assertIn("allowed-websites-help", parser.elements)
-        self.assertIn("Any HTTPS link", self.html)
+        self.assertIn("Any secure HTTPS link", self.html)
         self.assertIn("https://marincountygov.github.io/marin-links/?dest=any", self.html)
-        self.assertIn('parameters.getAll("dest")', self.app_js)
-        self.assertIn('overrides.length === 1 && overrides[0] === "any"', self.app_js)
+        self.assertIn('allowAnyHttpsDestination = document.documentElement.dataset.dest === "any"', self.app_js)
         self.assertIn('(!allowAnyHttpsDestination && !isAllowedHostname(hostname))', self.app_js)
         self.assertIn('refs.destinationMode.hidden = !allowAnyHttpsDestination', self.app_js)
         self.assertIn('refs.allowedWebsitesHelp.hidden = allowAnyHttpsDestination', self.app_js)
@@ -91,7 +90,7 @@ class MarinQrStaticTests(unittest.TestCase):
         parser = SourceParser(self.html)
         self.assertEqual(parser.scripts, [
             "vendor/marinos/marinos.js",
-            "assets/simple-mode.js",
+            "assets/page-mode.js",
             "vendor/chart.min.js",
             "vendor/qrcode/qrcode.js",
             "assets/tracker-config.js",
@@ -229,14 +228,16 @@ class MarinQrStaticTests(unittest.TestCase):
         self.assertIn("refs.designSection.hidden = !qr;", self.app_js)
         self.assertIn("backgroundOption: false", self.app_js)
 
-    def test_simple_qr_page_is_set_before_the_page_is_drawn(self) -> None:
-        simple = (ROOT / "assets/simple-mode.js").read_text(encoding="utf-8")
-        self.assertIn('getAll("simply")', simple)
-        self.assertIn('values.length === 1 && values[0] === "qr"', simple)
-        self.assertIn('<script src="assets/simple-mode.js"></script>', self.html)
+    def test_page_choices_are_set_before_the_page_is_drawn(self) -> None:
+        page_mode = (ROOT / "assets/page-mode.js").read_text(encoding="utf-8")
+        self.assertIn("values.length === 1 && values[0] === value", page_mode)
+        self.assertIn('isOn("simply", "qr")', page_mode)
+        self.assertIn('isOn("dest", "any")', page_mode)
+        self.assertIn('<script src="assets/page-mode.js"></script>', self.html)
         for source in (self.app_js, self.stats_js):
-            self.assertIn('document.documentElement.dataset.simply === "qr"', source)
+            self.assertIn("document.documentElement.dataset", source)
             self.assertNotIn('"simply"', source)
+            self.assertNotIn('"dest"', source)
 
     def test_links_go_through_the_tracker_and_stats_are_read_only(self) -> None:
         settings = read_settings()

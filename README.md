@@ -50,11 +50,11 @@ Validation compares parsed hostnames. It does not use substring or prefix matchi
 
 ### Any HTTPS link mode
 
-Open `https://marincountygov.github.io/marin-links/?dest=any` to enable the optional public mode, or choose **Non-Marin links** at the bottom of "Which websites can I use?". The app then accepts HTTPS links from any hostname. It still requires HTTPS and rejects embedded credentials and nonstandard ports. It does not visit, load, or redirect to the entered link.
+Open `https://marincountygov.github.io/marin-links/?dest=any` to enable the optional public mode, or choose **Non-Marin links** at the bottom of "Official Marin County websites". The app then accepts HTTPS links from any hostname. It still requires HTTPS and rejects embedded credentials and nonstandard ports. It does not visit, load, or redirect to the entered link.
 
 Only one `dest` parameter with the exact value `any` activates this mode. Names and values are case-sensitive, repeated `dest` parameters do not activate it, and other parameters are ignored. For example, `?dest=ANY`, `?Dest=any`, and `?dest=any&dest=any` keep County-only restrictions.
 
-The link in the app's About page explains this mode in plain language. When active, the destination field displays an **Any HTTPS link** message and hides the County-only website list. There is no in-app toggle. This mode is not a secret permission or access-control feature: anyone can use the published query parameter. It changes the allowed QR payload, not the QR format, rendering, or download options.
+The link in the app's About page explains this mode in plain language. When active, the destination field displays **Any secure HTTPS link** with a link back to the County-only page, and hides the County-only website list and the Create and Stats tabs. This mode is not a secret permission or access-control feature: anyone can use the published query parameter. It changes the allowed QR payload, not the QR format, rendering, or download options.
 
 The allowlist is a governance default for the official tool, not a universal QR security boundary. A user can use another generator, change browser code, or open the public unrestricted mode.
 
@@ -91,7 +91,7 @@ Open `http://127.0.0.1:8765/`. Use HTTP rather than `file://` because the shared
 assets/
   app.css                  Marin Links layout and styles
   app.js                   Create tab: validation, tracking, QR, links, many links, downloads
-  simple-mode.js           Turns on the simple QR code page (?simply=qr) before the page is drawn
+  page-mode.js           Reads ?simply=qr and ?dest=any before the page is drawn
   stats.js                 Tabs and the Stats tab: tracker requests, charts, CSV, shared links
   tracker-config.js        serverRoot and sourcePath, generated from marin.yml (services.links-server)
   short-links-api.js       Anonymous JSON POST adapter, response validation, idempotent retry handling

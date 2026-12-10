@@ -82,15 +82,9 @@
     logoUpload: false
   });
 
-  // The app URL can opt into broader destinations. This is a public mode,
-  // not an authentication or access-control mechanism.
-  const allowAnyHttpsDestination = (() => {
-    const parameters = new URLSearchParams(window.location.search);
-    const overrides = parameters.getAll("dest");
-    return overrides.length === 1 && overrides[0] === "any";
-  })();
-
-  // The simple QR code page (?simply=qr), set by assets/simple-mode.js.
+  // Both are set from the address by assets/page-mode.js: any secure website (?dest=any) and the simple QR code
+  // page (?simply=qr).
+  const allowAnyHttpsDestination = document.documentElement.dataset.dest === "any";
   const simpleQr = document.documentElement.dataset.simply === "qr";
   // With any website allowed too, the code holds the web address itself: no tracking address and no labels.
   const directQr = simpleQr && allowAnyHttpsDestination;
@@ -2185,6 +2179,7 @@
       destinationMode: byId("destination-mode"),
       allowedWebsitesHelp: byId("allowed-websites-help"),
       anyWebsiteLink: byId("any-website-link"),
+      countyOnlyLink: byId("county-only-link"),
       trackingOptions: byId("tracking-options"),
       parameterList: byId("parameter-list"),
       addParameter: byId("add-parameter"),
@@ -2283,7 +2278,10 @@
     refs.backgroundField.hidden = !FEATURES.backgroundOption;
     refs.destinationMode.hidden = !allowAnyHttpsDestination;
     refs.allowedWebsitesHelp.hidden = allowAnyHttpsDestination;
-    if (simpleQr) refs.anyWebsiteLink.href = "?simply=qr&dest=any";
+    if (simpleQr) {
+      refs.anyWebsiteLink.href = "?simply=qr&dest=any";
+      refs.countyOnlyLink.href = "?simply=qr";
+    }
     if (allowAnyHttpsDestination) {
       refs.destination.setAttribute("aria-describedby", "destination-mode destination-error");
     }

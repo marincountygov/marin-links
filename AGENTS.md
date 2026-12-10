@@ -10,7 +10,7 @@ Files:
 
 - `index.html`: markup and user-facing text for the Create and Stats tabs.
 - `assets/app.js`: Create tab. URL checks, tracking fields, QR and link output, many links, print size help, downloads.
-- `assets/simple-mode.js`: turns on the simple QR code page (`?simply=qr`) by setting `data-simply="qr"` on the `html` element. It is the one script loaded without `defer`, so hidden parts never show first.
+- `assets/page-mode.js`: reads `?simply=qr` (the simple QR code page) and `?dest=any` (any website, no tabs) and sets `data-simply` and `data-dest` on the `html` element. It is the one script loaded without `defer`, so hidden parts never show first.
 - `assets/stats.js`: tabs and the Stats tab. Read-only report requests, Chart.js charts, CSV, and shareable Stats links.
 - `assets/tracker-config.js`: one trusted server root, application source path, and derived Long/Short/Stats routes.
 - `assets/short-links-api.js`: Marin Links Server v0.4.5 anonymous creation adapter, capability hint, strict response checks, error mapping, and cryptographic retry keys.

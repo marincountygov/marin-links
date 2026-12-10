@@ -14,7 +14,7 @@ Open `http://127.0.0.1:8765/`. No application build step is required.
 
 - `index.html`: workflow markup and user-facing content.
 - `assets/app.js`: Create tab. URL validation, tracking fields, QR and link output, many links, print size help, downloads.
-- `assets/simple-mode.js`: turns on the simple QR code page (`?simply=qr`) before the page is drawn.
+- `assets/page-mode.js`: reads `?simply=qr` and `?dest=any` before the page is drawn.
 - `assets/stats.js`: tabs and the Stats tab. Read-only report requests, Chart.js charts, CSV, and shared Stats links.
 - `assets/tracker-config.js`: trusted server root, application source path, and derived routes.
 - `assets/short-links-api.js`: Marin Links Server v0.4.5 capability, creation, response-validation, and retry-key adapter.
