@@ -49,7 +49,7 @@ Validation compares parsed hostnames. It does not use substring or prefix matchi
 
 ### Any HTTPS link mode
 
-Open `https://marincountygov.github.io/marin-links/?dest=any` to enable the optional public mode. The app then accepts HTTPS links from any hostname. It still requires HTTPS and rejects embedded credentials and nonstandard ports. It does not visit, load, or redirect to the entered link.
+Open `https://marincountygov.github.io/marin-links/?dest=any` to enable the optional public mode, or choose **Non-Marin links** at the bottom of "Which websites can I use?". The app then accepts HTTPS links from any hostname. It still requires HTTPS and rejects embedded credentials and nonstandard ports. It does not visit, load, or redirect to the entered link.
 
 Only one `dest` parameter with the exact value `any` activates this mode. Names and values are case-sensitive, repeated `dest` parameters do not activate it, and other parameters are ignored. For example, `?dest=ANY`, `?Dest=any`, and `?dest=any&dest=any` keep County-only restrictions.
 

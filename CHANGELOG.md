@@ -7,6 +7,7 @@ All notable changes to Marin Links are documented here.
 ### Added
 
 - A simple QR code page at `?simply=qr`. It shows only the web address, the logo, and the finished code.
+- A "Non-Marin links" link at the bottom of "Which websites can I use?" opens the `?dest=any` page.
 
 ### Changed
 

@@ -66,6 +66,10 @@
   margin-bottom: 0;
 }
 
+.qr-any-website {
+  margin-top: 0.75rem;
+}
+
 .qr-help-details code,
 .qr-final-link output,
 .qr-example-list code {

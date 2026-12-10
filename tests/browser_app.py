@@ -274,6 +274,19 @@ def check_destination_modes(context, base_url: str) -> None:
         finally:
             page.close()
 
+    # The list of websites ends with a link to the any-website page.
+    page = open_app(context, base_url)
+    try:
+        any_link = page.locator("#allowed-websites-help a")
+        require(any_link.is_hidden(), "Non-Marin links shows while the list is closed")
+        page.locator("#allowed-websites-help summary").click()
+        any_link.click()
+        page.wait_for_url("**/?dest=any")
+        ready(page)
+        require(page.locator("#destination-mode").is_visible(), "Non-Marin links did not open the any-website page")
+    finally:
+        page.close()
+
     page = open_app(context, base_url, "?dest=any")
     try:
         require(page.locator("#destination-mode").is_visible(), "Any-HTTPS mode is not shown")
