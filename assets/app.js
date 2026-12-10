@@ -90,6 +90,11 @@
     return overrides.length === 1 && overrides[0] === "any";
   })();
 
+  // The simple QR code page (?simply=qr), set by assets/simple-mode.js.
+  const simpleQr = document.documentElement.dataset.simply === "qr";
+  // With any website allowed too, the code holds the web address itself: no tracking address and no labels.
+  const directQr = simpleQr && allowAnyHttpsDestination;
+
   const state = {
     parameterId: 0,
     bulkRows: [],
@@ -98,7 +103,7 @@
     generationToken: 0,
     generating: false,
     logo: null,
-    mode: "link",
+    mode: "qr",
     logos: [...(window.MarinLinksPresets?.logos || [])],
     finalUrl: "",
     renderResult: null,
@@ -179,7 +184,7 @@
 
     const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
     if (!hostname || (!allowAnyHttpsDestination && !isAllowedHostname(hostname))) {
-      return { error: "Use a link from an approved Marin County website." };
+      return { error: "Use a link from an approved Marin County website.", notAllowed: true };
     }
 
     url.hostname = hostname;
@@ -799,6 +804,8 @@
   }
 
   function setParameterRowError(row, controls, message) {
+    // The field to fix must be in sight.
+    refs.trackingOptions.open = true;
     controls.forEach((control) => control.setAttribute("aria-invalid", "true"));
     const error = row.querySelector(".qr-parameter-error");
     error.textContent = message;
@@ -1286,6 +1293,7 @@
       } else {
         clearFieldError(refs.destination, refs.destinationError);
       }
+      showAllowedWebsites(Boolean(destination.notAllowed));
 
       const qr = isQrMode();
       const color = qr ? validateColor() : "#000000";
@@ -1303,9 +1311,11 @@
       }
 
       const final = new URL(destination.url.href);
-      parameterResult.parameters.forEach(({ name, value }) => {
-        final.searchParams.append(name, value);
-      });
+      if (!directQr) {
+        parameterResult.parameters.forEach(({ name, value }) => {
+          final.searchParams.append(name, value);
+        });
+      }
       refs.showAddress.disabled = isShortMode();
       let finalUrl;
       if (isShortMode()) {
@@ -1320,7 +1330,7 @@
         state.shortCandidate = null;
         refs.shortActions.hidden = true;
         refs.shortPrior.hidden = true;
-        finalUrl = buildTrackedUrl(final.href);
+        finalUrl = directQr ? final.href : buildTrackedUrl(final.href);
       }
 
       // A confirmed Short QR prints the Short URL itself. Long QR codes may print the destination page.
@@ -1367,7 +1377,9 @@
         if (error?.name === "AbortError") return;
         console.error(error);
         const message = /overflow|code length|bad rs block/i.test(String(error))
-          ? "This link is too long for a QR code. Shorten the link or remove tracking details."
+          ? (simpleQr
+            ? "This link is too long for a QR code. Use a shorter link."
+            : "This link is too long for a QR code. Shorten the link or remove tracking details.")
           : "Marin Links could not make this code. Check the link and try again.";
         setFieldError(refs.destination, refs.destinationError, message);
         showEmpty("Fix the web address to make a QR code.");
@@ -1682,7 +1694,9 @@
     const minimumInches = Math.ceil(squaresAcross * MIN_MODULE_INCHES * 10) / 10;
     let text = `Print this code at least ${minimumInches} inches wide.`;
     if (model.typeNumber >= DENSE_QR_VERSION) {
-      text += " This code is crowded. A shorter link or fewer tracking details makes it easier to scan.";
+      text += simpleQr
+        ? " This code is crowded. A shorter link makes it easier to scan."
+        : " This code is crowded. A shorter link or fewer tracking details makes it easier to scan.";
     }
     refs.sizeNote.textContent = text;
     refs.sizeNote.dataset.dense = String(model.typeNumber >= DENSE_QR_VERSION);
@@ -1966,8 +1980,32 @@
     });
   }
 
+  // The simple page shows the list of websites only after it refuses one.
+  function showAllowedWebsites(needed) {
+    if (!simpleQr) return;
+    refs.allowedWebsitesHelp.toggleAttribute("data-needed", needed);
+    if (!needed) refs.allowedWebsitesHelp.open = false;
+  }
+
+  // On the simple page, a choice nobody can see must not change the QR code.
+  function clearHiddenChoices() {
+    if (!simpleQr) return;
+    refs.outputs.forEach((radio) => { radio.checked = radio.value === "qr"; });
+    byId("length-long").checked = true;
+    refs.many.checked = false;
+    refs.showAddress.checked = false;
+    newValueFields().forEach(({ select, input }) => {
+      select.value = select === refs.source ? DEFAULT_SOURCE : "";
+      input.value = "";
+    });
+    refs.agency.value = "";
+    refs.date.value = "";
+    refs.parameterList.textContent = "";
+  }
+
   // The browser can bring back form choices after a refresh or Back. Read them, so the page matches what is shown.
   function syncFromForm() {
+    clearHiddenChoices();
     state.mode = currentMode();
     applyMode();
     syncNewValueFields();
@@ -2001,8 +2039,11 @@
     refs.form.reset();
     clearFieldError(refs.destination, refs.destinationError);
     clearFieldError(refs.bulkUrls, refs.bulkError);
-    state.mode = "link";
+    clearHiddenChoices();
+    showAllowedWebsites(false);
+    state.mode = currentMode();
     applyMode();
+    refs.trackingOptions.open = false;
 
     syncNewValueFields();
     state.openParameterPicker?.close(false);
@@ -2143,6 +2184,8 @@
       destinationError: byId("destination-error"),
       destinationMode: byId("destination-mode"),
       allowedWebsitesHelp: byId("allowed-websites-help"),
+      anyWebsiteLink: byId("any-website-link"),
+      trackingOptions: byId("tracking-options"),
       parameterList: byId("parameter-list"),
       addParameter: byId("add-parameter"),
       channel: byId("tracking-channel"),
@@ -2240,6 +2283,7 @@
     refs.backgroundField.hidden = !FEATURES.backgroundOption;
     refs.destinationMode.hidden = !allowAnyHttpsDestination;
     refs.allowedWebsitesHelp.hidden = allowAnyHttpsDestination;
+    if (simpleQr) refs.anyWebsiteLink.href = "?simply=qr&dest=any";
     if (allowAnyHttpsDestination) {
       refs.destination.setAttribute("aria-describedby", "destination-mode destination-error");
     }

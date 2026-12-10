@@ -10,6 +10,7 @@ Files:
 
 - `index.html`: markup and user-facing text for the Create and Stats tabs.
 - `assets/app.js`: Create tab. URL checks, tracking fields, QR and link output, many links, print size help, downloads.
+- `assets/simple-mode.js`: turns on the simple QR code page (`?simply=qr`) by setting `data-simply="qr"` on the `html` element. It is the one script loaded without `defer`, so hidden parts never show first.
 - `assets/stats.js`: tabs and the Stats tab. Read-only report requests, Chart.js charts, CSV, and shareable Stats links.
 - `assets/tracker-config.js`: one trusted server root, application source path, and derived Long/Short/Stats routes.
 - `assets/short-links-api.js`: Marin Links Server v0.4.5 anonymous creation adapter, capability hint, strict response checks, error mapping, and cryptographic retry keys.
@@ -24,6 +25,7 @@ Files:
 
 - Accept a complete HTTPS URL. Parse it with the native `URL` API and compare the normalized hostname against the structured allowlist. Never use `startsWith`, `includes`, or a regular expression that can accept `approved.example.evil.test`.
 - Allow subdomains only when `allowSubdomains` is explicitly `true`. Reject credentials and nonstandard ports.
+- With both `simply=qr` and `dest=any` (`directQr` in `assets/app.js`), the code holds the destination itself, with no tracking address and no labels. This is the only exception to the next two rules.
 - Long tracked links use the configured server root with `?d=`; Short links use the exact validated server-issued `short_url`. Never build a Short URL from a code, wrap it in `?d=`, or fetch it to test it, since that would count a visit.
 - Add the `via` label (`qr` or `link`) to every destination. Keep the send date, channel, campaign, and agency labels in one place (`collectParameters`).
 - Automatic network requests remain read-only. Only an explicit Short creation action makes JSON POST requests to the configured Marin Links Server. Never submit on typing, preview, Type/Length changes, tab changes, copy, export, restore, or Stats loading. Keep `security.json` in step.
@@ -31,6 +33,8 @@ Files:
 - For one unchanged request, keep one cryptographically random idempotency key in page memory and reuse it for manual retries. A changed payload gets a new key. Do not promise exactly-once creation across network/IP changes or beyond server retention.
 - Add many web addresses must send at most one POST at a time, preserve input order and confirmed results, stop after `403`, `429`, `503`, or global quota errors, and retry only unfinished rows with their original payload and key.
 - Logos come only from the Brand Center, at addresses that start with the Brand Center brands folder. Uploading a logo is switched off (`FEATURES.logoUpload`). Keep that code, but do not turn it on without approval.
+- The simple QR code page turns on only for exactly one `simply=qr`. `assets/app.css` hides its parts, and `clearHiddenChoices` in `assets/app.js` gives every hidden choice a safe value. A new choice on the Create tab needs both, or a decision to show it there. Messages on that page never mention a hidden part.
+- Tracking starts closed. It opens by itself when one of its fields has an error.
 - Preserve existing query parameters and fragments. Append labels with `URLSearchParams`.
 - Keep the QR color picker and the Background choice switched off (`FEATURES`) while keeping their code.
 - Do not add analytics, external QR services, browser-persistent identifiers, authentication keys, or automatic URL creation. Do not store anything about the person using the app. Server creation is anonymous under County source/IP policy; do not treat the source claim as authentication.

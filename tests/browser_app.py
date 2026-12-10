@@ -201,6 +201,11 @@ def choose_type(page, value: str) -> None:
     page.wait_for_timeout(150)
 
 
+def open_tracking(page) -> None:
+    if not page.locator("#tracking-options").evaluate("d => d.open"):
+        page.locator("#tracking-heading").click()
+
+
 def expect_rejected(page, value: str, message: str) -> None:
     fill_link(page, value)
     page.wait_for_function(
@@ -262,11 +267,25 @@ def check_destination_modes(context, base_url: str) -> None:
         try:
             require(page.locator("#destination-mode").is_hidden(), f"County-only mode overridden by {query!r}")
             require(page.locator("#allowed-websites-help").is_visible(), f"County-only help missing for {query!r}")
+            choose_type(page, "link")
             expect_rejected(page, outside, FORBIDDEN)
             fill_link(page, "https://hhs.marincounty.gov/healthy")
             wait_for_link(page, expected_link("https://hhs.marincounty.gov/healthy", [("utm_source", "marin-county"), ("via", "link")]))
         finally:
             page.close()
+
+    # The list of websites ends with a link to the any-website page.
+    page = open_app(context, base_url)
+    try:
+        any_link = page.locator("#allowed-websites-help a")
+        require(any_link.is_hidden(), "Non-Marin links shows while the list is closed")
+        page.locator("#allowed-websites-help summary").click()
+        any_link.click()
+        page.wait_for_url("**/?dest=any")
+        ready(page)
+        require(page.locator("#destination-mode").is_visible(), "Non-Marin links did not open the any-website page")
+    finally:
+        page.close()
 
     page = open_app(context, base_url, "?dest=any")
     try:
@@ -289,6 +308,7 @@ def check_destination_modes(context, base_url: str) -> None:
 
     page = open_app(context, base_url)
     try:
+        choose_type(page, "link")
         for hostname in ("https://marincounty.gov/a", "https://hhs.marincounty.gov/a", "https://marinhhs.org/a",
                          "https://x.marinhhs.org/a", "https://marincountygov.github.io/marin-links/",
                          "https://marinmap.org/a", "https://marinfair.org/tickets",
@@ -309,8 +329,12 @@ def check_basics_and_tracking(context, base_url: str) -> None:
     page = open_app(context, base_url)
     try:
         order = page.locator('input[name="output"]').evaluate_all("nodes => nodes.map(n => n.value)")
-        require(order == ["link", "qr"], f"Type choices are out of order: {order}")
-        require(page.locator("#output-link").is_checked(), "Link is not the default")
+        require(order == ["qr", "link"], f"Type choices are out of order: {order}")
+        require(page.locator("#output-qr").is_checked(), "QR code is not the default")
+        require(page.locator("#design-section").is_visible(), "Design is hidden by default")
+        require(page.locator("#many-field").is_hidden(), "Add many web addresses shows for a QR code")
+        require("QR code" in page.locator("#preview-empty").text_content(), "The empty preview does not name a QR code")
+        choose_type(page, "link")
         require(page.locator("#preview-empty").is_visible(), "Initial empty preview is missing")
         require(page.locator("#design-section").is_hidden(), "Design shows in Link mode")
         require(page.locator("#qr-color-field").is_hidden() and page.locator("#background-field").is_hidden(),
@@ -326,6 +350,12 @@ def check_basics_and_tracking(context, base_url: str) -> None:
         require(page.locator("#scan-note").is_hidden() and page.locator("#size-note").is_hidden(),
                 "QR-only notes show in Link mode")
 
+        # Tracking starts closed and opens from the keyboard.
+        require(page.locator("#tracking-channel").is_hidden(), "Tracking does not start closed")
+        page.locator("#tracking-heading").focus()
+        page.keyboard.press("Enter")
+        require(page.locator("#tracking-channel").is_visible(), "Tracking does not open from the keyboard")
+        no_overflow(page)
         page.locator("#tracking-channel").select_option("ch-05")
         page.locator("#tracking-agency").select_option("ag-14")
         page.locator("#tracking-campaign-choice").select_option(label="Weather Together")
@@ -389,12 +419,22 @@ def check_basics_and_tracking(context, base_url: str) -> None:
         labels.append(("lang", "es"))
         wait_for_link(page, expected_link(base, labels))
 
-        # Reset clears everything and returns to Link.
+        # A closed Tracking section opens when one of its fields needs fixing.
+        page.locator("#add-parameter").click()
+        second = page.locator(".qr-parameter-row").nth(1)
+        second.locator(".qr-parameter-value").fill("person@example.com")
+        page.locator("#tracking-heading").click()
+        require(second.is_hidden(), "Tracking did not close")
+        page.wait_for_function("() => document.querySelector('#tracking-options').open")
+        require(second.locator(".qr-parameter-error").is_visible(), "The tracking error is out of sight")
+
+        # Reset clears everything, closes Tracking, and returns to QR code.
         page.locator("#reset-form").click()
         require(page.locator("#destination-url").input_value() == "", "Reset kept the web address")
         require(page.locator(".qr-parameter-row").count() == 0, "Reset kept tracking rows")
         require(page.locator("#tracking-agency").input_value() == "", "Reset kept the agency")
-        require(page.locator("#output-link").is_checked(), "Reset did not return to Link")
+        require(page.locator("#output-qr").is_checked(), "Reset did not return to QR code")
+        require(not page.locator("#tracking-options").evaluate("d => d.open"), "Reset did not close Tracking")
     finally:
         page.close()
 
@@ -545,6 +585,7 @@ def check_many_links(context, base_url: str, folder: Path) -> None:
         require(page.locator("#single-url-field").is_hidden() and page.locator("#bulk-urls").is_visible(),
                 "Many links fields differ")
         require(page.locator("#design-section").is_hidden(), "Design shows for Many links")
+        open_tracking(page)
         page.locator("#tracking-agency").select_option("ag-14")
         page.locator("#bulk-urls").fill("\n".join([
             "https://marincounty.gov/innovation",
@@ -572,7 +613,7 @@ def check_many_links(context, base_url: str, folder: Path) -> None:
         require("up to 100" in page.locator("#bulk-error").text_content(), "The 100 address limit is not shown")
         no_overflow(page)
         page.locator("#reset-form").click()
-        require(page.locator("#output-link").is_checked() and page.locator("#bulk-urls").input_value() == "",
+        require(page.locator("#output-qr").is_checked() and page.locator("#bulk-urls").input_value() == "",
                 "Reset did not clear Many links")
     finally:
         page.close()
@@ -583,12 +624,118 @@ def check_restored_form(context, base_url: str) -> None:
     page = open_app(context, base_url)
     try:
         page.evaluate("""() => {
-          document.querySelector('#output-qr').checked = true;
+          document.querySelector('#output-link').checked = true;
           document.querySelector('#destination-url').value = 'https://marincounty.gov/innovation';
           window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
         }""")
-        wait_for_qr(page)
-        require(page.locator("#design-section").is_visible(), "Design is hidden after the form was restored")
+        wait_for_link(page, expected_link("https://marincounty.gov/innovation", [("utm_source", "marin-county"), ("via", "link")]))
+        require(page.locator("#design-section").is_hidden(), "Design shows after Link was restored")
+    finally:
+        page.close()
+
+
+SIMPLE_HIDDEN = (".qr-tabs", "#type-section", "#many-field", "#length-field", "#allowed-websites-help",
+                 "#tracking-details", ".qr-address-option")
+
+
+def check_simple_page(context, base_url: str) -> None:
+    """?simply=qr shows only what is needed to turn a web address into a QR code."""
+    base = "https://marincounty.gov/innovation"
+    expected = expected_link(base, [("utm_source", "marin-county"), ("via", "qr")])
+    for query in ("?simply=QR", "?simply=link", "?simply=", "?Simply=qr", "?simply=qr&simply=qr"):
+        page = open_app(context, base_url, query)
+        try:
+            for selector in (".qr-tabs", "#type-section", "#length-field", "#tracking-details"):
+                require(page.locator(selector).is_visible(), f"{query!r} hid {selector}")
+        finally:
+            page.close()
+
+    calls: list[str] = []
+    page = context.new_page()
+    page.on("request", lambda request: calls.append(request.url) if request.url.startswith(TRACKER_ROOT) else None)
+    try:
+        page.goto(f"{base_url}?simply=qr&view=stats#start", wait_until="networkidle")
+        ready(page)
+        require(page.locator("#panel-create").is_visible() and page.locator("#panel-stats").is_hidden(),
+                "The simple page did not open on Create")
+        for selector in SIMPLE_HIDDEN:
+            require(page.locator(selector).is_hidden(), f"The simple page shows {selector}")
+        for selector in ("#destination-url", "#logo-choice", "#reset-form"):
+            require(page.locator(selector).is_visible(), f"The simple page hides {selector}")
+        no_overflow(page)
+
+        fill_link(page, base)
+        link = wait_for_qr(page, expected)
+        require(decode_qr(canvas_png(page)) == link, "The simple page QR code does not decode")
+        require(page.locator("#download").is_enabled(), "The simple page cannot download")
+
+        # The Tab key goes from the web address to the Logo list, with nothing hidden in between.
+        page.locator("#destination-url").focus()
+        page.keyboard.press("Tab")
+        require(page.evaluate("() => document.activeElement.id") == "logo-choice", "Tab reached a hidden part")
+
+        # Choices the browser brings back are cleared when nobody can see them.
+        page.evaluate("""() => {
+          document.querySelector('#output-link').checked = true;
+          document.querySelector('#many-addresses').checked = true;
+          document.querySelector('#length-short').checked = true;
+          document.querySelector('#qr-show-address').checked = true;
+          document.querySelector('#tracking-channel').value = 'ch-05';
+          document.querySelector('#tracking-source').value = '__new__';
+          document.querySelector('#tracking-source-new').value = 'library-desk';
+          document.querySelector('#tracking-agency').value = 'ag-14';
+          document.querySelector('#tracking-date').value = '2026-10-23';
+          window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
+        }""")
+        wait_for_qr(page, expected)
+        require(page.locator("#qr-canvas").evaluate("c => c.height === c.width"), "A hidden choice printed the address")
+
+        fill_link(page, f"{base}/" + "a-long-page-name-" * 10)
+        page.wait_for_function("() => document.querySelector('#size-note').textContent.includes('crowded')")
+        require("tracking" not in page.locator("#size-note").text_content(), "The crowded note names a hidden part")
+        fill_link(page, f"{base}/" + "a" * 3000)
+        page.wait_for_function("() => !document.querySelector('#destination-error').hidden")
+        require(page.locator("#destination-error").text_content() == "This link is too long for a QR code. Use a shorter link.",
+                "The too long message differs")
+
+        page.locator("#reset-form").click()
+        for selector in SIMPLE_HIDDEN:
+            require(page.locator(selector).is_hidden(), f"Reset brought back {selector}")
+        fill_link(page, base)
+        wait_for_qr(page, expected)
+        require(not calls, f"The simple page called the links server: {calls}")
+    finally:
+        page.close()
+
+    # The list of websites shows only after one is refused. Its link keeps the simple page.
+    outside = "https://www.cdc.gov/flu?season=fall#clinics"
+    page = open_app(context, base_url, "?simply=qr")
+    try:
+        sites = page.locator("#allowed-websites-help")
+        expect_rejected(page, "http://marincounty.gov/a", "Use a secure HTTPS link.")
+        require(sites.is_hidden(), "The list of websites shows for another kind of error")
+        expect_rejected(page, outside, FORBIDDEN)
+        require(sites.is_visible(), "The list of websites is hidden after a website was refused")
+        fill_link(page, base)
+        wait_for_qr(page, expected)
+        require(sites.is_hidden(), "The list of websites stays after the address was fixed")
+        expect_rejected(page, outside, FORBIDDEN)
+        page.locator("#reset-form").click()
+        require(sites.is_hidden(), "Reset kept the list of websites")
+        expect_rejected(page, outside, FORBIDDEN)
+        no_overflow(page)
+        sites.locator("summary").click()
+        sites.locator("a").click()
+        page.wait_for_url("**/?simply=qr&dest=any")
+        ready(page)
+
+        # With both settings, the code holds the web address itself, for County websites too.
+        for address in (outside, base):
+            fill_link(page, address)
+            wait_for_qr(page, address)
+            require(decode_qr(canvas_png(page)) == address, f"The code does not go straight to {address}")
+        for selector in SIMPLE_HIDDEN:
+            require(page.locator(selector).is_hidden(), f"The simple any-website page shows {selector}")
     finally:
         page.close()
 
@@ -658,6 +805,7 @@ def check_small_screen_and_dark(browser, base_url: str, screenshots: Path | None
                     page.locator("#bulk-urls").fill("https://marincounty.gov/innovation")
                 else:
                     fill_link(page, "https://marincounty.gov/innovation")
+                open_tracking(page)
                 page.wait_for_timeout(600)
                 no_overflow(page)
             if screenshots:
@@ -695,9 +843,11 @@ def run(screenshots: Path | None = None) -> None:
             check_logos(context, base_url, folder)
             check_many_links(context, base_url, folder)
             check_restored_form(context, base_url)
+            check_simple_page(context, base_url)
             check_stats(context, base_url, folder)
             check_small_screen_and_dark(browser, base_url, screenshots)
-            ignorable = ("localhost:8935", "loadScore", "loadTech")
+            # The last one is logged by the "too long for a QR code" check.
+            ignorable = ("localhost:8935", "loadScore", "loadTech", "code length overflow")
             real = [p for p in problems if not any(token in p for token in ignorable)]
             require(not real, f"Unexpected browser problems: {real}")
             context.close()

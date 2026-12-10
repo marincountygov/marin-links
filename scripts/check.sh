@@ -98,6 +98,7 @@ if command -v node >/dev/null 2>&1; then
   node --check "$ROOT_DIR/assets/authorized-domains.js"
   node --check "$ROOT_DIR/assets/qr-image.js"
   node --check "$ROOT_DIR/assets/qr-safety.js"
+  node --check "$ROOT_DIR/assets/simple-mode.js"
   node --check "$ROOT_DIR/assets/app.js"
   node --check "$ROOT_DIR/assets/stats.js"
   node --check "$ROOT_DIR/assets/tracker-config.js"
