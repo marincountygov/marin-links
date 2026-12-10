@@ -13,7 +13,7 @@ All notable changes to Marin Links are documented here.
 ### Changed
 
 - "Which websites can I use?" is now "Official Marin County websites" and sits right below the web address.
-- The `?dest=any` page no longer shows the Create and Stats tabs.
+- The `?dest=any` page no longer shows the Create and Stats tabs or Length. Its links are always Long.
 - QR code is now the default Type and comes before Link. Reset returns to it.
 - Tracking is in a section that starts closed. It opens by itself when one of its fields needs fixing.
 

@@ -300,6 +300,17 @@ def check_destination_modes(context, base_url: str) -> None:
         require(page.locator(".qr-tabs").is_hidden(), "The any-website page shows tabs")
         require(page.locator("#panel-create").is_visible() and page.locator("#panel-stats").is_hidden(),
                 "The any-website page did not open on Create")
+        # Length is hidden, and a Short choice the browser brings back is cleared.
+        page.evaluate("""() => {
+          document.querySelector('#length-short').checked = true;
+          window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
+        }""")
+        for kind in ("qr", "link", "bulk"):
+            choose_type(page, kind)
+            require(page.locator("#length-field").is_hidden(), f"The any-website page shows Length for {kind}")
+        choose_type(page, "link")
+        fill_link(page, outside)
+        wait_for_link(page, expected_link(outside, [("utm_source", "marin-county"), ("via", "link")]))
     finally:
         page.close()
 

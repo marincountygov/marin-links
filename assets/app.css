@@ -504,7 +504,7 @@
 }
 
 /* Pages chosen in the address (assets/page-mode.js): any website, ?dest=any, and the simple QR code page, ?simply=qr */
-[data-dest="any"] :is(.qr-tabs, #allowed-websites-help),
+[data-dest="any"] :is(.qr-tabs, #allowed-websites-help, #length-field),
 [data-simply="qr"] :is(.qr-tabs, #type-section, #many-field, #length-field, #allowed-websites-help:not([data-needed]), #tracking-details, .qr-address-option) {
   display: none;
 }

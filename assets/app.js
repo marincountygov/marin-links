@@ -1981,11 +1981,11 @@
     if (!needed) refs.allowedWebsitesHelp.open = false;
   }
 
-  // On the simple page, a choice nobody can see must not change the QR code.
+  // A choice nobody can see must not change the link or QR code.
   function clearHiddenChoices() {
+    if (simpleQr || allowAnyHttpsDestination) byId("length-long").checked = true;
     if (!simpleQr) return;
     refs.outputs.forEach((radio) => { radio.checked = radio.value === "qr"; });
-    byId("length-long").checked = true;
     refs.many.checked = false;
     refs.showAddress.checked = false;
     newValueFields().forEach(({ select, input }) => {
