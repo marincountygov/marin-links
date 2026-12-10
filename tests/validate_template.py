@@ -171,8 +171,8 @@ def main() -> None:
     require(sources.index("vendor/marinos/marinos.js") < sources.index("assets/app.js"),
             "The shell must load before the app")
     for attrs in scripts:
-        # Sets the simple page before anything is drawn, so it cannot wait.
-        if attrs.get("src") == "assets/simple-mode.js":
+        # Sets the page choices before anything is drawn, so it cannot wait.
+        if attrs.get("src") == "assets/page-mode.js":
             continue
         require("defer" in attrs and "async" not in attrs, "Keep ordered deferred scripts")
     for relative in styles + sources + [info.get("security-src", "security.json")]:

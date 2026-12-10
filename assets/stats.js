@@ -832,9 +832,9 @@
     bindTabs();
     bindStats();
     const view = incoming.get("view");
-    // The simple QR code page (?simply=qr) has no tabs.
-    const simpleQr = document.documentElement.dataset.simply === "qr";
-    selectTab(view === "stats" && !simpleQr ? "stats" : "create", { replaceUrl: false });
+    // The simple QR code page (?simply=qr) and the any-website page (?dest=any) have no tabs.
+    const { simply, dest } = document.documentElement.dataset;
+    selectTab(view === "stats" && simply !== "qr" && dest !== "any" ? "stats" : "create", { replaceUrl: false });
   }
 
   if (document.readyState === "complete") {

@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="vendor/marinos/marinos.css">
     <link rel="stylesheet" href="assets/app.css">
     <script src="vendor/marinos/marinos.js" defer></script>
-    <script src="assets/simple-mode.js"></script>
+    <script src="assets/page-mode.js"></script>
     <script src="vendor/chart.min.js" defer></script>
     <script src="vendor/qrcode/qrcode.js" defer></script>
     <script src="assets/tracker-config.js" defer></script>
@@ -87,7 +87,7 @@
                     aria-describedby="destination-error"
                     placeholder="https://marincounty.gov/innovation">
                   <p id="destination-mode" class="app-help-text" role="status" hidden>
-                    <strong>Any HTTPS link.</strong> You can make a QR code for any secure website.
+                    <strong>Any secure HTTPS link</strong> - <a id="county-only-link" href="./">use official Marin County domain</a>
                   </p>
                   <p id="destination-error" class="app-error" role="alert" hidden></p>
                 </div>
@@ -108,20 +108,8 @@
                 <p id="bulk-error" class="app-error" role="alert" hidden></p>
               </div>
 
-              <div id="many-field" class="app-field" hidden>
-                <label for="many-addresses"><input id="many-addresses" name="many-addresses" type="checkbox"> <span>Add many web addresses</span></label>
-              </div>
-
-              <fieldset class="app-field" id="length-field">
-                <legend>Length</legend>
-                <div class="qr-output-options">
-                  <label for="length-long"><input id="length-long" type="radio" name="length" value="long" checked> <span>Long</span></label>
-                  <label for="length-short"><input id="length-short" type="radio" name="length" value="short"> <span>Short</span></label>
-                </div>
-              </fieldset>
-
               <details id="allowed-websites-help" class="qr-help-details">
-                <summary>Which websites can I use?</summary>
+                <summary>Official Marin County websites</summary>
                 <p>These websites and their subdomains:</p>
                 <ul>
                   <li><code>marincounty.gov</code></li>
@@ -136,6 +124,18 @@
                 </ul>
                 <p class="app-help-text qr-any-website"><a id="any-website-link" href="?dest=any">Non-Marin links</a></p>
               </details>
+
+              <div id="many-field" class="app-field" hidden>
+                <label for="many-addresses"><input id="many-addresses" name="many-addresses" type="checkbox"> <span>Add many web addresses</span></label>
+              </div>
+
+              <fieldset class="app-field" id="length-field">
+                <legend>Length</legend>
+                <div class="qr-output-options">
+                  <label for="length-long"><input id="length-long" type="radio" name="length" value="long" checked> <span>Long</span></label>
+                  <label for="length-short"><input id="length-short" type="radio" name="length" value="short"> <span>Short</span></label>
+                </div>
+              </fieldset>
             </section>
 
             <section id="tracking-details" class="qr-form-section" aria-labelledby="tracking-heading">
@@ -528,7 +528,7 @@
           <p>
             Open <a href="https://marincountygov.github.io/marin-links/?dest=any">Marin Links for any HTTPS link</a>.
             You can also add <code>?dest=any</code> to the end of the Marin Links web address.
-            This lets you enter another secure HTTPS web address. The County system still decides which websites it can track or shorten. Check the link before you share it, and only use websites you trust.
+            This lets you enter another secure HTTPS web address. The County system still decides which websites it can track. Check the link before you share it, and only use websites you trust.
           </p>
           <h3>Simple QR code page</h3>
           <p>

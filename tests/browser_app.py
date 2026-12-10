@@ -277,6 +277,8 @@ def check_destination_modes(context, base_url: str) -> None:
     # The list of websites ends with a link to the any-website page.
     page = open_app(context, base_url)
     try:
+        order = page.locator("#destination-url, #allowed-websites-help, #length-field").evaluate_all("nodes => nodes.map(n => n.id)")
+        require(order == ["destination-url", "allowed-websites-help", "length-field"], f"The list of websites is out of place: {order}")
         any_link = page.locator("#allowed-websites-help a")
         require(any_link.is_hidden(), "Non-Marin links shows while the list is closed")
         page.locator("#allowed-websites-help summary").click()
@@ -284,6 +286,31 @@ def check_destination_modes(context, base_url: str) -> None:
         page.wait_for_url("**/?dest=any")
         ready(page)
         require(page.locator("#destination-mode").is_visible(), "Non-Marin links did not open the any-website page")
+        page.locator("#county-only-link").click()
+        page.wait_for_url(lambda url: "?" not in url)
+        ready(page)
+        require(page.locator("#allowed-websites-help").is_visible() and page.locator(".qr-tabs").is_visible(),
+                "The County domain link did not open the main page")
+    finally:
+        page.close()
+
+    # The any-website page has no tabs, even when the address asks for Stats.
+    page = open_app(context, base_url, "?dest=any&view=stats")
+    try:
+        require(page.locator(".qr-tabs").is_hidden(), "The any-website page shows tabs")
+        require(page.locator("#panel-create").is_visible() and page.locator("#panel-stats").is_hidden(),
+                "The any-website page did not open on Create")
+        # Length is hidden, and a Short choice the browser brings back is cleared.
+        page.evaluate("""() => {
+          document.querySelector('#length-short').checked = true;
+          window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
+        }""")
+        for kind in ("qr", "link", "bulk"):
+            choose_type(page, kind)
+            require(page.locator("#length-field").is_hidden(), f"The any-website page shows Length for {kind}")
+        choose_type(page, "link")
+        fill_link(page, outside)
+        wait_for_link(page, expected_link(outside, [("utm_source", "marin-county"), ("via", "link")]))
     finally:
         page.close()
 
@@ -736,6 +763,10 @@ def check_simple_page(context, base_url: str) -> None:
             require(decode_qr(canvas_png(page)) == address, f"The code does not go straight to {address}")
         for selector in SIMPLE_HIDDEN:
             require(page.locator(selector).is_hidden(), f"The simple any-website page shows {selector}")
+        page.locator("#county-only-link").click()
+        page.wait_for_url(lambda url: url.split("#")[0].endswith("?simply=qr"))
+        ready(page)
+        require(page.locator("#type-section").is_hidden(), "The County domain link left the simple page")
     finally:
         page.close()
 
