@@ -122,7 +122,7 @@ For each release, verify:
 11. Open the Network panel. Confirm Long preview, QR preview/export, copy, and Stats loading never send the entered destination. Confirm only the explicit Short action sends the completed destination to the configured County service. Confirm no file, API key, or cookie is sent.
 12. In Short mode, confirm typing and switching controls make no POST. Test one Link, one QR, and an Add many web addresses batch with mocked responses. Confirm an uncertain retry keeps the same request key and a changed form gets a new key.
 13. On Stats, review Tracked links, All Short URLs, and One Short URL separately. Test Copy link, suppression, a missing code, and CSV output without private destinations.
-14. Open `?simply=qr`. Confirm it shows only the web address, Logo, Reset, and the preview, with no flash of other parts while it loads. Make a code and scan it.
+14. Open `?simply=qr`. Confirm it shows only the web address, Logo, Reset, and the preview, with no flash of other parts while it loads. Make a code and scan it. Enter another website and confirm the list of websites appears. Then open `?simply=qr&dest=any` and confirm a scan goes straight to the website.
 15. Review all user-facing text for a nontechnical audience at about a sixth-grade reading level.
 
 ## Security metadata

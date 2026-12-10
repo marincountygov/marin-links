@@ -707,11 +707,35 @@ def check_simple_page(context, base_url: str) -> None:
     finally:
         page.close()
 
-    page = open_app(context, base_url, "?simply=qr&dest=any")
+    # The list of websites shows only after one is refused. Its link keeps the simple page.
+    outside = "https://www.cdc.gov/flu?season=fall#clinics"
+    page = open_app(context, base_url, "?simply=qr")
     try:
-        outside = "https://www.cdc.gov/flu"
-        fill_link(page, outside)
-        wait_for_qr(page, expected_link(outside, [("utm_source", "marin-county"), ("via", "qr")]))
+        sites = page.locator("#allowed-websites-help")
+        expect_rejected(page, "http://marincounty.gov/a", "Use a secure HTTPS link.")
+        require(sites.is_hidden(), "The list of websites shows for another kind of error")
+        expect_rejected(page, outside, FORBIDDEN)
+        require(sites.is_visible(), "The list of websites is hidden after a website was refused")
+        fill_link(page, base)
+        wait_for_qr(page, expected)
+        require(sites.is_hidden(), "The list of websites stays after the address was fixed")
+        expect_rejected(page, outside, FORBIDDEN)
+        page.locator("#reset-form").click()
+        require(sites.is_hidden(), "Reset kept the list of websites")
+        expect_rejected(page, outside, FORBIDDEN)
+        no_overflow(page)
+        sites.locator("summary").click()
+        sites.locator("a").click()
+        page.wait_for_url("**/?simply=qr&dest=any")
+        ready(page)
+
+        # With both settings, the code holds the web address itself, for County websites too.
+        for address in (outside, base):
+            fill_link(page, address)
+            wait_for_qr(page, address)
+            require(decode_qr(canvas_png(page)) == address, f"The code does not go straight to {address}")
+        for selector in SIMPLE_HIDDEN:
+            require(page.locator(selector).is_hidden(), f"The simple any-website page shows {selector}")
     finally:
         page.close()
 

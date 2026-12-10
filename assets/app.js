@@ -92,6 +92,8 @@
 
   // The simple QR code page (?simply=qr), set by assets/simple-mode.js.
   const simpleQr = document.documentElement.dataset.simply === "qr";
+  // With any website allowed too, the code holds the web address itself: no tracking address and no labels.
+  const directQr = simpleQr && allowAnyHttpsDestination;
 
   const state = {
     parameterId: 0,
@@ -182,7 +184,7 @@
 
     const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
     if (!hostname || (!allowAnyHttpsDestination && !isAllowedHostname(hostname))) {
-      return { error: "Use a link from an approved Marin County website." };
+      return { error: "Use a link from an approved Marin County website.", notAllowed: true };
     }
 
     url.hostname = hostname;
@@ -1291,6 +1293,7 @@
       } else {
         clearFieldError(refs.destination, refs.destinationError);
       }
+      showAllowedWebsites(Boolean(destination.notAllowed));
 
       const qr = isQrMode();
       const color = qr ? validateColor() : "#000000";
@@ -1308,9 +1311,11 @@
       }
 
       const final = new URL(destination.url.href);
-      parameterResult.parameters.forEach(({ name, value }) => {
-        final.searchParams.append(name, value);
-      });
+      if (!directQr) {
+        parameterResult.parameters.forEach(({ name, value }) => {
+          final.searchParams.append(name, value);
+        });
+      }
       refs.showAddress.disabled = isShortMode();
       let finalUrl;
       if (isShortMode()) {
@@ -1325,7 +1330,7 @@
         state.shortCandidate = null;
         refs.shortActions.hidden = true;
         refs.shortPrior.hidden = true;
-        finalUrl = buildTrackedUrl(final.href);
+        finalUrl = directQr ? final.href : buildTrackedUrl(final.href);
       }
 
       // A confirmed Short QR prints the Short URL itself. Long QR codes may print the destination page.
@@ -1975,6 +1980,13 @@
     });
   }
 
+  // The simple page shows the list of websites only after it refuses one.
+  function showAllowedWebsites(needed) {
+    if (!simpleQr) return;
+    refs.allowedWebsitesHelp.toggleAttribute("data-needed", needed);
+    if (!needed) refs.allowedWebsitesHelp.open = false;
+  }
+
   // On the simple page, a choice nobody can see must not change the QR code.
   function clearHiddenChoices() {
     if (!simpleQr) return;
@@ -2028,6 +2040,7 @@
     clearFieldError(refs.destination, refs.destinationError);
     clearFieldError(refs.bulkUrls, refs.bulkError);
     clearHiddenChoices();
+    showAllowedWebsites(false);
     state.mode = currentMode();
     applyMode();
     refs.trackingOptions.open = false;
@@ -2171,6 +2184,7 @@
       destinationError: byId("destination-error"),
       destinationMode: byId("destination-mode"),
       allowedWebsitesHelp: byId("allowed-websites-help"),
+      anyWebsiteLink: byId("any-website-link"),
       trackingOptions: byId("tracking-options"),
       parameterList: byId("parameter-list"),
       addParameter: byId("add-parameter"),
@@ -2269,6 +2283,7 @@
     refs.backgroundField.hidden = !FEATURES.backgroundOption;
     refs.destinationMode.hidden = !allowAnyHttpsDestination;
     refs.allowedWebsitesHelp.hidden = allowAnyHttpsDestination;
+    if (simpleQr) refs.anyWebsiteLink.href = "?simply=qr&dest=any";
     if (allowAnyHttpsDestination) {
       refs.destination.setAttribute("aria-describedby", "destination-mode destination-error");
     }

@@ -25,6 +25,7 @@ Files:
 
 - Accept a complete HTTPS URL. Parse it with the native `URL` API and compare the normalized hostname against the structured allowlist. Never use `startsWith`, `includes`, or a regular expression that can accept `approved.example.evil.test`.
 - Allow subdomains only when `allowSubdomains` is explicitly `true`. Reject credentials and nonstandard ports.
+- With both `simply=qr` and `dest=any` (`directQr` in `assets/app.js`), the code holds the destination itself, with no tracking address and no labels. This is the only exception to the next two rules.
 - Long tracked links use the configured server root with `?d=`; Short links use the exact validated server-issued `short_url`. Never build a Short URL from a code, wrap it in `?d=`, or fetch it to test it, since that would count a visit.
 - Add the `via` label (`qr` or `link`) to every destination. Keep the send date, channel, campaign, and agency labels in one place (`collectParameters`).
 - Automatic network requests remain read-only. Only an explicit Short creation action makes JSON POST requests to the configured Marin Links Server. Never submit on typing, preview, Type/Length changes, tab changes, copy, export, restore, or Stats loading. Keep `security.json` in step.

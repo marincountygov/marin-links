@@ -504,7 +504,7 @@
 }
 
 /* The simple QR code page, ?simply=qr (assets/simple-mode.js) */
-[data-simply="qr"] :is(.qr-tabs, #type-section, #many-field, #length-field, #allowed-websites-help, #tracking-details, .qr-address-option) {
+[data-simply="qr"] :is(.qr-tabs, #type-section, #many-field, #length-field, #allowed-websites-help:not([data-needed]), #tracking-details, .qr-address-option) {
   display: none;
 }
 
