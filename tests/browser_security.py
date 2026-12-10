@@ -9,9 +9,9 @@ import shutil
 import sys
 from urllib.parse import urlsplit
 
-from browser_smoke import ROOT, CATALOG, COMMITS, BRAND_CENTER_ROOT, TRACKER_API, fulfill_app_data, serve, ready, require
+from browser_smoke import ROOT, CATALOG, PULLS, BRAND_CENTER_ROOT, TRACKER_API, fulfill_app_data, serve, ready, require
 
-API_URL = "https://api.github.com/repos/marincountygov/marin-links/commits?per_page=15"
+API_URL = "https://api.github.com/repos/marincountygov/marin-links/pulls?state=closed&sort=updated&direction=desc&per_page=100"
 CATALOG_URL = "https://marincountygov.github.io/marin-os/catalog.json"
 BLOCKED_URL = "https://blocked.example/security-probe"
 BLOCKED_CATALOG_URL = "https://marincountygov.github.io/not-the-catalog.json"
@@ -69,8 +69,8 @@ def run(in_memory: bool = False) -> None:
                 elif route.request.url == CATALOG_URL:
                     route.fulfill(status=200, content_type="application/json", body=json.dumps(CATALOG),
                                   headers={"Access-Control-Allow-Origin": "*"})
-                elif url.hostname == "api.github.com" and url.path.endswith("/commits"):
-                    route.fulfill(status=200, content_type="application/json", body=json.dumps(COMMITS),
+                elif url.hostname == "api.github.com" and url.path.endswith("/pulls"):
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps(PULLS),
                                   headers={"Access-Control-Allow-Origin": "*"})
                 elif fulfill_app_data(route):
                     pass
