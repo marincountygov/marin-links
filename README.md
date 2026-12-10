@@ -1,5 +1,7 @@
 # Marin Links
 
+Make links and QR codes for County websites
+
 Marin Links is a static MarinOS app that makes links and QR codes for approved Marin County web pages, and shows how often they are used. Long tracking links and QR images are made in the browser. Choosing Short and clicking **Create short link** sends the completed destination and selected marketing details to Marin Links Server (`https://l.marinhhs.org/`), which returns a registered short URL. Only a confirmed server response can be copied or used in a QR code.
 
 - **Audience:** County of Marin staff
