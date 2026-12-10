@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="vendor/marinos/marinos.css">
     <link rel="stylesheet" href="assets/app.css">
     <script src="vendor/marinos/marinos.js" defer></script>
+    <script src="assets/simple-mode.js"></script>
     <script src="vendor/chart.min.js" defer></script>
     <script src="vendor/qrcode/qrcode.js" defer></script>
     <script src="assets/tracker-config.js" defer></script>
@@ -60,15 +61,15 @@
 
         <div id="panel-create" role="tabpanel" aria-labelledby="tab-create" class="qr-layout">
           <form id="qr-form" class="app-card qr-settings" autocomplete="off" novalidate>
-            <section class="qr-form-section" aria-labelledby="type-heading">
+            <section id="type-section" class="qr-form-section" aria-labelledby="type-heading">
               <h3 id="type-heading">Type</h3>
               <div class="qr-output-options" role="radiogroup" aria-labelledby="type-heading">
-                <label for="output-link"><input id="output-link" type="radio" name="output" value="link" checked> <span>Link</span></label>
-                <label for="output-qr"><input id="output-qr" type="radio" name="output" value="qr"> <span>QR code</span></label>
+                <label for="output-qr"><input id="output-qr" type="radio" name="output" value="qr" checked> <span>QR code</span></label>
+                <label for="output-link"><input id="output-link" type="radio" name="output" value="link"> <span>Link</span></label>
               </div>
             </section>
 
-            <section class="qr-form-section" aria-labelledby="link-heading">
+            <section id="link-section" class="qr-form-section" aria-labelledby="link-heading">
               <h3 id="link-heading">Web address</h3>
               <div id="single-url-field">
                 <div class="app-field">
@@ -107,7 +108,7 @@
                 <p id="bulk-error" class="app-error" role="alert" hidden></p>
               </div>
 
-              <div id="many-field" class="app-field">
+              <div id="many-field" class="app-field" hidden>
                 <label for="many-addresses"><input id="many-addresses" name="many-addresses" type="checkbox"> <span>Add many web addresses</span></label>
               </div>
 
@@ -137,68 +138,70 @@
             </section>
 
             <section id="tracking-details" class="qr-form-section" aria-labelledby="tracking-heading">
-              <h3 id="tracking-heading">Tracking <span class="qr-optional">(optional)</span></h3>
-              <div class="qr-tracking-fields">
-                <div class="app-field">
-                  <label for="tracking-channel">Channel</label>
-                  <select id="tracking-channel" name="tracking-channel">
-                    <option value="">Not set</option>
-                    <option value="__new__">Add a new one</option>
-                  </select>
-                  <div id="tracking-channel-field" class="qr-new-value" hidden>
-                    <label for="tracking-channel-new">New channel</label>
-                    <input id="tracking-channel-new" name="tracking-channel-new" type="text" maxlength="64" autocapitalize="none" spellcheck="false" placeholder="community-event">
+              <details id="tracking-options" class="qr-help-details">
+                <summary id="tracking-heading">Tracking <span class="qr-optional">(optional)</span></summary>
+                <div class="qr-tracking-fields">
+                  <div class="app-field">
+                    <label for="tracking-channel">Channel</label>
+                    <select id="tracking-channel" name="tracking-channel">
+                      <option value="">Not set</option>
+                      <option value="__new__">Add a new one</option>
+                    </select>
+                    <div id="tracking-channel-field" class="qr-new-value" hidden>
+                      <label for="tracking-channel-new">New channel</label>
+                      <input id="tracking-channel-new" name="tracking-channel-new" type="text" maxlength="64" autocapitalize="none" spellcheck="false" placeholder="community-event">
+                    </div>
+                  </div>
+                  <div class="app-field">
+                    <label for="tracking-source">Source</label>
+                    <select id="tracking-source" name="tracking-source">
+                      <option value="__new__">Add a new one</option>
+                    </select>
+                    <div id="tracking-source-field" class="qr-new-value" hidden>
+                      <label for="tracking-source-new">New source</label>
+                      <input id="tracking-source-new" name="tracking-source-new" type="text" maxlength="64" autocapitalize="none" spellcheck="false" placeholder="library-desk">
+                    </div>
+                  </div>
+                  <div class="app-field">
+                    <label for="tracking-agency">Agency</label>
+                    <select id="tracking-agency" name="tracking-agency">
+                      <option value="">Not set</option>
+                    </select>
+                  </div>
+                  <div class="app-field">
+                    <label for="tracking-campaign-choice">Campaign</label>
+                    <select id="tracking-campaign-choice" name="tracking-campaign-choice">
+                      <option value="">Not set</option>
+                      <option value="__new__">Add a new one</option>
+                    </select>
+                    <div id="tracking-campaign-field" class="qr-new-value" hidden>
+                      <label for="tracking-campaign">New campaign</label>
+                      <input id="tracking-campaign" name="tracking-campaign" type="text" maxlength="64" autocapitalize="none" spellcheck="false" placeholder="fall-flu">
+                    </div>
+                  </div>
+                  <div class="app-field">
+                    <label for="tracking-content-choice">Content</label>
+                    <select id="tracking-content-choice" name="tracking-content-choice">
+                      <option value="">Not set</option>
+                      <option value="__new__">Add a new one</option>
+                    </select>
+                    <div id="tracking-content-field" class="qr-new-value" hidden>
+                      <label for="tracking-content">New content</label>
+                      <input id="tracking-content" name="tracking-content" type="text" maxlength="64" autocapitalize="none" spellcheck="false" placeholder="poster-a">
+                    </div>
+                  </div>
+                  <div class="app-field">
+                    <label for="tracking-date">Send date</label>
+                    <input id="tracking-date" name="tracking-date" type="date">
                   </div>
                 </div>
-                <div class="app-field">
-                  <label for="tracking-source">Source</label>
-                  <select id="tracking-source" name="tracking-source">
-                    <option value="__new__">Add a new one</option>
-                  </select>
-                  <div id="tracking-source-field" class="qr-new-value" hidden>
-                    <label for="tracking-source-new">New source</label>
-                    <input id="tracking-source-new" name="tracking-source-new" type="text" maxlength="64" autocapitalize="none" spellcheck="false" placeholder="library-desk">
-                  </div>
-                </div>
-                <div class="app-field">
-                  <label for="tracking-agency">Agency</label>
-                  <select id="tracking-agency" name="tracking-agency">
-                    <option value="">Not set</option>
-                  </select>
-                </div>
-                <div class="app-field">
-                  <label for="tracking-campaign-choice">Campaign</label>
-                  <select id="tracking-campaign-choice" name="tracking-campaign-choice">
-                    <option value="">Not set</option>
-                    <option value="__new__">Add a new one</option>
-                  </select>
-                  <div id="tracking-campaign-field" class="qr-new-value" hidden>
-                    <label for="tracking-campaign">New campaign</label>
-                    <input id="tracking-campaign" name="tracking-campaign" type="text" maxlength="64" autocapitalize="none" spellcheck="false" placeholder="fall-flu">
-                  </div>
-                </div>
-                <div class="app-field">
-                  <label for="tracking-content-choice">Content</label>
-                  <select id="tracking-content-choice" name="tracking-content-choice">
-                    <option value="">Not set</option>
-                    <option value="__new__">Add a new one</option>
-                  </select>
-                  <div id="tracking-content-field" class="qr-new-value" hidden>
-                    <label for="tracking-content">New content</label>
-                    <input id="tracking-content" name="tracking-content" type="text" maxlength="64" autocapitalize="none" spellcheck="false" placeholder="poster-a">
-                  </div>
-                </div>
-                <div class="app-field">
-                  <label for="tracking-date">Send date</label>
-                  <input id="tracking-date" name="tracking-date" type="date">
-                </div>
-              </div>
-              <p class="app-help-text">New values use lowercase words joined by hyphens. Use a code, not a name or address. A new value is not saved for next time.</p>
-              <div id="parameter-list" class="qr-parameter-list"></div>
-              <button id="add-parameter" type="button" class="action-button" data-icon="plus">Add a tracking detail</button>
+                <p class="app-help-text">New values use lowercase words joined by hyphens. Use a code, not a name or address. A new value is not saved for next time.</p>
+                <div id="parameter-list" class="qr-parameter-list"></div>
+                <button id="add-parameter" type="button" class="action-button" data-icon="plus">Add a tracking detail</button>
+              </details>
             </section>
 
-            <section id="design-section" class="qr-form-section" aria-labelledby="look-heading" hidden>
+            <section id="design-section" class="qr-form-section" aria-labelledby="look-heading">
               <h3 id="look-heading">Design</h3>
 
               <div id="qr-color-field" class="app-field" hidden>
@@ -288,7 +291,7 @@
             </section>
 
             <div id="preview-empty" class="app-empty qr-preview-empty" role="status" aria-live="polite">
-              Add a web address to make a link.
+              Add a web address to make a QR code.
             </div>
 
             <div id="preview-ready" hidden>

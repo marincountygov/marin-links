@@ -14,6 +14,7 @@ Open `http://127.0.0.1:8765/`. No application build step is required.
 
 - `index.html`: workflow markup and user-facing content.
 - `assets/app.js`: Create tab. URL validation, tracking fields, QR and link output, many links, print size help, downloads.
+- `assets/simple-mode.js`: turns on the simple QR code page (`?simply=qr`) before the page is drawn.
 - `assets/stats.js`: tabs and the Stats tab. Read-only report requests, Chart.js charts, CSV, and shared Stats links.
 - `assets/tracker-config.js`: trusted server root, application source path, and derived routes.
 - `assets/short-links-api.js`: Marin Links Server v0.4.5 capability, creation, response-validation, and retry-key adapter.
@@ -121,7 +122,8 @@ For each release, verify:
 11. Open the Network panel. Confirm Long preview, QR preview/export, copy, and Stats loading never send the entered destination. Confirm only the explicit Short action sends the completed destination to the configured County service. Confirm no file, API key, or cookie is sent.
 12. In Short mode, confirm typing and switching controls make no POST. Test one Link, one QR, and an Add many web addresses batch with mocked responses. Confirm an uncertain retry keeps the same request key and a changed form gets a new key.
 13. On Stats, review Tracked links, All Short URLs, and One Short URL separately. Test Copy link, suppression, a missing code, and CSV output without private destinations.
-14. Review all user-facing text for a nontechnical audience at about a sixth-grade reading level.
+14. Open `?simply=qr`. Confirm it shows only the web address, Logo, Reset, and the preview, with no flash of other parts while it loads. Make a code and scan it.
+15. Review all user-facing text for a nontechnical audience at about a sixth-grade reading level.
 
 ## Security metadata
 

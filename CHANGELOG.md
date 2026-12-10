@@ -4,7 +4,14 @@ All notable changes to Marin Links are documented here.
 
 ## Unreleased
 
+### Added
+
+- A simple QR code page at `?simply=qr`. It shows only the web address, the logo, and the finished code.
+
 ### Changed
+
+- QR code is now the default Type and comes before Link. Reset returns to it.
+- Tracking is in a section that starts closed. It opens by itself when one of its fields needs fixing.
 
 - Update the vendored Marin App Shell to 2.20.0. Every phone, email, file and outside link now shows an icon and words that say what it does, and outside links open in the same tab. `scripts/check.sh` runs `audit-links.py`.
 - App Shell 2.11.1: the page no longer jumps as it loads. The status line is written in the page so its messages stay visible.

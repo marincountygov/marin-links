@@ -111,6 +111,9 @@ class TestHarness:
             }
           };
         }''')
+        # QR code is the default and Tracking starts closed. These tests start from Link with Tracking open.
+        self.page.locator('#output-link').check()
+        self.page.locator('#tracking-heading').click()
         return self.page
 
     def calls(self):

@@ -90,6 +90,9 @@
     return overrides.length === 1 && overrides[0] === "any";
   })();
 
+  // The simple QR code page (?simply=qr), set by assets/simple-mode.js.
+  const simpleQr = document.documentElement.dataset.simply === "qr";
+
   const state = {
     parameterId: 0,
     bulkRows: [],
@@ -98,7 +101,7 @@
     generationToken: 0,
     generating: false,
     logo: null,
-    mode: "link",
+    mode: "qr",
     logos: [...(window.MarinLinksPresets?.logos || [])],
     finalUrl: "",
     renderResult: null,
@@ -799,6 +802,8 @@
   }
 
   function setParameterRowError(row, controls, message) {
+    // The field to fix must be in sight.
+    refs.trackingOptions.open = true;
     controls.forEach((control) => control.setAttribute("aria-invalid", "true"));
     const error = row.querySelector(".qr-parameter-error");
     error.textContent = message;
@@ -1367,7 +1372,9 @@
         if (error?.name === "AbortError") return;
         console.error(error);
         const message = /overflow|code length|bad rs block/i.test(String(error))
-          ? "This link is too long for a QR code. Shorten the link or remove tracking details."
+          ? (simpleQr
+            ? "This link is too long for a QR code. Use a shorter link."
+            : "This link is too long for a QR code. Shorten the link or remove tracking details.")
           : "Marin Links could not make this code. Check the link and try again.";
         setFieldError(refs.destination, refs.destinationError, message);
         showEmpty("Fix the web address to make a QR code.");
@@ -1682,7 +1689,9 @@
     const minimumInches = Math.ceil(squaresAcross * MIN_MODULE_INCHES * 10) / 10;
     let text = `Print this code at least ${minimumInches} inches wide.`;
     if (model.typeNumber >= DENSE_QR_VERSION) {
-      text += " This code is crowded. A shorter link or fewer tracking details makes it easier to scan.";
+      text += simpleQr
+        ? " This code is crowded. A shorter link makes it easier to scan."
+        : " This code is crowded. A shorter link or fewer tracking details makes it easier to scan.";
     }
     refs.sizeNote.textContent = text;
     refs.sizeNote.dataset.dense = String(model.typeNumber >= DENSE_QR_VERSION);
@@ -1966,8 +1975,25 @@
     });
   }
 
+  // On the simple page, a choice nobody can see must not change the QR code.
+  function clearHiddenChoices() {
+    if (!simpleQr) return;
+    refs.outputs.forEach((radio) => { radio.checked = radio.value === "qr"; });
+    byId("length-long").checked = true;
+    refs.many.checked = false;
+    refs.showAddress.checked = false;
+    newValueFields().forEach(({ select, input }) => {
+      select.value = select === refs.source ? DEFAULT_SOURCE : "";
+      input.value = "";
+    });
+    refs.agency.value = "";
+    refs.date.value = "";
+    refs.parameterList.textContent = "";
+  }
+
   // The browser can bring back form choices after a refresh or Back. Read them, so the page matches what is shown.
   function syncFromForm() {
+    clearHiddenChoices();
     state.mode = currentMode();
     applyMode();
     syncNewValueFields();
@@ -2001,8 +2027,10 @@
     refs.form.reset();
     clearFieldError(refs.destination, refs.destinationError);
     clearFieldError(refs.bulkUrls, refs.bulkError);
-    state.mode = "link";
+    clearHiddenChoices();
+    state.mode = currentMode();
     applyMode();
+    refs.trackingOptions.open = false;
 
     syncNewValueFields();
     state.openParameterPicker?.close(false);
@@ -2143,6 +2171,7 @@
       destinationError: byId("destination-error"),
       destinationMode: byId("destination-mode"),
       allowedWebsitesHelp: byId("allowed-websites-help"),
+      trackingOptions: byId("tracking-options"),
       parameterList: byId("parameter-list"),
       addParameter: byId("add-parameter"),
       channel: byId("tracking-channel"),

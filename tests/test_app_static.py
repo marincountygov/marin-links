@@ -91,6 +91,7 @@ class MarinQrStaticTests(unittest.TestCase):
         parser = SourceParser(self.html)
         self.assertEqual(parser.scripts, [
             "vendor/marinos/marinos.js",
+            "assets/simple-mode.js",
             "vendor/chart.min.js",
             "vendor/qrcode/qrcode.js",
             "assets/tracker-config.js",
@@ -219,10 +220,23 @@ class MarinQrStaticTests(unittest.TestCase):
             "stats-period", "stats-link", "stats-parameter",
         ):
             self.assertIn(element_id, parser.elements)
-        self.assertIn("hidden", parser.elements["design-section"])
+        # QR code is the default, so its parts show before the script starts.
+        self.assertIn("checked", parser.inputs["output-qr"])
+        self.assertNotIn("checked", parser.inputs["output-link"])
+        self.assertNotIn("hidden", parser.elements["design-section"])
+        self.assertIn("hidden", parser.elements["many-field"])
         self.assertIn("hidden", parser.elements["panel-stats"])
         self.assertIn("refs.designSection.hidden = !qr;", self.app_js)
         self.assertIn("backgroundOption: false", self.app_js)
+
+    def test_simple_qr_page_is_set_before_the_page_is_drawn(self) -> None:
+        simple = (ROOT / "assets/simple-mode.js").read_text(encoding="utf-8")
+        self.assertIn('getAll("simply")', simple)
+        self.assertIn('values.length === 1 && values[0] === "qr"', simple)
+        self.assertIn('<script src="assets/simple-mode.js"></script>', self.html)
+        for source in (self.app_js, self.stats_js):
+            self.assertIn('document.documentElement.dataset.simply === "qr"', source)
+            self.assertNotIn('"simply"', source)
 
     def test_links_go_through_the_tracker_and_stats_are_read_only(self) -> None:
         settings = read_settings()
@@ -266,7 +280,8 @@ class MarinQrStaticTests(unittest.TestCase):
         self.assertIn("tracking-campaign", parser.elements)
         self.assertIn("tracking-channel", parser.labels_for)
         self.assertIn("tracking-campaign", parser.labels_for)
-        self.assertIn('<h3 id="tracking-heading">Tracking <span', self.html)
+        self.assertIn('<summary id="tracking-heading">Tracking <span', self.html)
+        self.assertNotIn("open", parser.elements["tracking-options"])
         self.assertIn('addChoice("utm_medium", choiceValue(refs.channel, refs.channelNew))', self.app_js)
         self.assertIn('addChoice("utm_campaign", choiceValue(refs.campaignChoice, refs.campaign))', self.app_js)
         self.assertIn('addChoice("utm_source", choiceValue(refs.source, refs.sourceNew) || DEFAULT_SOURCE)', self.app_js)

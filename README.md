@@ -15,14 +15,15 @@ Marin Links is a static MarinOS app that makes links and QR codes for approved M
 
 **Create**
 
-- Choose **Link** or **QR code**. With Link, tick **Add many web addresses** to make links for a list.
+- Choose **QR code** (the default) or **Link**. With Link, tick **Add many web addresses** to make links for a list.
 - Accepts a complete HTTPS URL, checked against an explicit allowlist. A public `?dest=any` mode allows any HTTPS hostname and keeps every other local check. It does not bypass the server allowlist for Short registration.
-- Tracking: Channel, Source, Agency (the County list, with divisions), Campaign, Content, Send date, and extra tracking details. Existing query strings and fragments are kept.
+- Tracking, in a section that starts closed: Channel, Source, Agency (the County list, with divisions), Campaign, Content, Send date, and extra tracking details. Existing query strings and fragments are kept.
 - Every web address gets a `via=qr` or `via=link` label, so Stats can tell printed codes from shared links.
 - **Length:** Long creates a tracking redirect locally. Short requires clicking **Create short link**; it registers the destination on the server and returns a stable short URL.
 - **Add many web addresses:** up to 100 web addresses at once. Short mode creates them one at a time with progress, per-row errors, Stop, safe Retry remaining, Copy all, and Download CSV. Server limits may stop a batch early.
 - **QR code:** a Marin logo from the Brand Center in the middle (A to Z list, read from the Brand Center), print size help, a note for crowded codes, and one Download button for PNG or SVG. PNG is made at the chosen print size.
 - QR safety: high error correction, a four-module quiet zone, a white backing behind the logo, a conservative correction budget, and nothing layered over the logo.
+- **Simple QR code page:** [`?simply=qr`](https://marincountygov.github.io/marin-links/?simply=qr) shows only the web address, the logo, and the finished code. It hides the tabs, Type, Length, the list of websites, Tracking, and the address under the code. The code is always a Long link with the standard labels. Only exactly one `simply=qr` turns it on, and it works together with `?dest=any`.
 
 **Stats**
 
@@ -89,6 +90,7 @@ Open `http://127.0.0.1:8765/`. Use HTTP rather than `file://` because the shared
 assets/
   app.css                  Marin Links layout and styles
   app.js                   Create tab: validation, tracking, QR, links, many links, downloads
+  simple-mode.js           Turns on the simple QR code page (?simply=qr) before the page is drawn
   stats.js                 Tabs and the Stats tab: tracker requests, charts, CSV, shared links
   tracker-config.js        serverRoot and sourcePath, generated from marin.yml (services.links-server)
   short-links-api.js       Anonymous JSON POST adapter, response validation, idempotent retry handling
