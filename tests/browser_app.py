@@ -677,6 +677,33 @@ def check_simple_page(context, base_url: str) -> None:
         finally:
             page.close()
 
+    # The hidden parts never show while the page loads, even when the script that hides them arrives late.
+    for query, hidden in (("?simply=qr", "#type-section"), ("?dest=any", "#length-field")):
+        page = context.new_page()
+        page.add_init_script("""(() => {
+          window.__shown = [];
+          const look = () => {
+            document.querySelectorAll('.qr-tabs, %s').forEach((part) => {
+              if (part.checkVisibility({visibilityProperty: true})) window.__shown.push(part.id || part.className);
+            });
+            requestAnimationFrame(look);
+          };
+          look();
+        })()""" % hidden)
+
+        def late(route):
+            page.wait_for_timeout(800)
+            route.fallback()
+
+        page.route("**/page-mode.js", late)
+        try:
+            page.goto(f"{base_url}{query}#start", wait_until="load")
+            ready(page)
+            require(page.locator("#destination-url").is_visible(), f"{query} did not load")
+            require(page.evaluate("() => window.__shown.length") == 0, f"{query} showed a hidden part while loading")
+        finally:
+            page.close()
+
     calls: list[str] = []
     page = context.new_page()
     page.on("request", lambda request: calls.append(request.url) if request.url.startswith(TRACKER_ROOT) else None)

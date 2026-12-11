@@ -2176,7 +2176,6 @@
       bulkCsv: byId("bulk-csv"),
       destination: byId("destination-url"),
       destinationError: byId("destination-error"),
-      destinationMode: byId("destination-mode"),
       allowedWebsitesHelp: byId("allowed-websites-help"),
       anyWebsiteLink: byId("any-website-link"),
       countyOnlyLink: byId("county-only-link"),
@@ -2276,7 +2275,6 @@
 
     refs.colorField.hidden = !FEATURES.qrColorPicker;
     refs.backgroundField.hidden = !FEATURES.backgroundOption;
-    refs.destinationMode.hidden = !allowAnyHttpsDestination;
     refs.allowedWebsitesHelp.hidden = allowAnyHttpsDestination;
     if (simpleQr) {
       refs.anyWebsiteLink.href = "?simply=qr&dest=any";

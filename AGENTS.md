@@ -10,7 +10,7 @@ Files:
 
 - `index.html`: markup and user-facing text for the Create and Stats tabs.
 - `assets/app.js`: Create tab. URL checks, tracking fields, QR and link output, many links, print size help, downloads.
-- `assets/page-mode.js`: reads `?simply=qr` (the simple QR code page) and `?dest=any` (any website, no tabs, always Long) and sets `data-simply` and `data-dest` on the `html` element. It is the one script loaded without `defer`, so hidden parts never show first.
+- `assets/page-mode.js`: reads `?simply=qr` (the simple QR code page) and `?dest=any` (any website, no tabs, always Long) and sets `data-simply` and `data-dest` on the `html` element. It loads just before the App Shell, which keeps the page hidden until it has drawn the header, so hidden parts never show first. Keep it deferred and in that place.
 - `assets/stats.js`: tabs and the Stats tab. Read-only report requests, Chart.js charts, CSV, and shareable Stats links.
 - `assets/tracker-config.js`: one trusted server root, application source path, and derived Long/Short/Stats routes.
 - `assets/short-links-api.js`: Marin Links Server v0.4.5 anonymous creation adapter, capability hint, strict response checks, error mapping, and cryptographic retry keys.
@@ -52,7 +52,7 @@ Write for a nontechnical audience at about a sixth-grade reading level. Use shor
 ## MarinOS boundaries
 
 - Keep the five shell component hosts and the `#start[data-tab-section]` route structure. The Create and Stats tabs are inside `#start`.
-- Load `vendor/marinos/marinos.js` before all app scripts.
+- Load `vendor/marinos/marinos.js` before all app scripts except `assets/page-mode.js`.
 - Do not edit `vendor/marinos/`; its manifest hashes must pass.
 - Do not restyle shell-owned header, banner, footer, navigation, feedback, or information-section layout from `assets/app.css`.
 - Keep the static CSP block in step with `security.json`: run `python3 scripts/sync-security-meta.py --write` after a reviewed policy change.

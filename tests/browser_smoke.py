@@ -302,8 +302,8 @@ def fixture_page(context, current_page, url: str, *, javascript: bool = True):
           };
         }""", [CATALOG, SECURITY, PULLS, urlsplit(url).fragment, SERVER["url"]])
         for relative in (
-            "vendor/marinos/marinos.js",
             "assets/page-mode.js",
+            "vendor/marinos/marinos.js",
             "vendor/chart.min.js",
             "vendor/qrcode/qrcode.js",
             "assets/tracker-config.js",

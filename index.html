@@ -12,8 +12,8 @@
     <meta name="description" content="Make links and QR codes for County websites">
     <link rel="stylesheet" href="vendor/marinos/marinos.css">
     <link rel="stylesheet" href="assets/app.css">
+    <script src="assets/page-mode.js" defer></script>
     <script src="vendor/marinos/marinos.js" defer></script>
-    <script src="assets/page-mode.js"></script>
     <script src="vendor/chart.min.js" defer></script>
     <script src="vendor/qrcode/qrcode.js" defer></script>
     <script src="assets/tracker-config.js" defer></script>
@@ -86,7 +86,7 @@
                     aria-required="true"
                     aria-describedby="destination-error"
                     placeholder="https://marincounty.gov/innovation">
-                  <p id="destination-mode" class="app-help-text" role="status" hidden>
+                  <p id="destination-mode" class="app-help-text" role="status">
                     <strong>Any secure HTTPS link</strong> - <a id="county-only-link" href="./">use official Marin County domain</a>
                   </p>
                   <p id="destination-error" class="app-error" role="alert" hidden></p>
@@ -222,7 +222,7 @@
                 <p id="color-error" class="app-error" role="alert" hidden></p>
               </div>
 
-              <div id="background-field" class="app-field qr-background-option" role="radiogroup" aria-labelledby="background-heading" aria-describedby="background-help">
+              <div id="background-field" class="app-field qr-background-option" role="radiogroup" aria-labelledby="background-heading" aria-describedby="background-help" hidden>
                 <span id="background-heading" class="qr-field-label">Background</span>
                 <div class="qr-output-options">
                   <label for="background-white"><input id="background-white" type="radio" name="background" value="white" checked> <span>White</span></label>

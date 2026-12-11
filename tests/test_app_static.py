@@ -67,14 +67,14 @@ class MarinQrStaticTests(unittest.TestCase):
     def test_optional_public_https_mode_is_documented(self) -> None:
         parser = SourceParser(self.html)
         self.assertIn("destination-mode", parser.elements)
-        self.assertIn("hidden", parser.elements["destination-mode"])
+        # Shown and hidden by the address alone, so it never arrives late and moves the page.
+        self.assertIn(':root:not([data-dest="any"]) #destination-mode', (ROOT / "assets/app.css").read_text(encoding="utf-8"))
         self.assertEqual(parser.elements["destination-mode"].get("role"), "status")
         self.assertIn("allowed-websites-help", parser.elements)
         self.assertIn("Any secure HTTPS link", self.html)
         self.assertIn("https://marincountygov.github.io/marin-links/?dest=any", self.html)
         self.assertIn('allowAnyHttpsDestination = document.documentElement.dataset.dest === "any"', self.app_js)
         self.assertIn('(!allowAnyHttpsDestination && !isAllowedHostname(hostname))', self.app_js)
-        self.assertIn('refs.destinationMode.hidden = !allowAnyHttpsDestination', self.app_js)
         self.assertIn('refs.allowedWebsitesHelp.hidden = allowAnyHttpsDestination', self.app_js)
 
     def test_app_has_no_network_or_persistent_storage_api(self) -> None:
@@ -89,8 +89,8 @@ class MarinQrStaticTests(unittest.TestCase):
     def test_runtime_scripts_are_local_and_ordered(self) -> None:
         parser = SourceParser(self.html)
         self.assertEqual(parser.scripts, [
-            "vendor/marinos/marinos.js",
             "assets/page-mode.js",
+            "vendor/marinos/marinos.js",
             "vendor/chart.min.js",
             "vendor/qrcode/qrcode.js",
             "assets/tracker-config.js",
@@ -124,7 +124,9 @@ class MarinQrStaticTests(unittest.TestCase):
 
     def test_color_picker_is_hidden_but_implementation_remains(self) -> None:
         parser = SourceParser(self.html)
+        # Hidden in the page itself, so nothing below them moves when the script starts.
         self.assertIn("hidden", parser.elements["qr-color-field"])
+        self.assertIn("hidden", parser.elements["background-field"])
         self.assertIn("qrColorPicker: false", self.app_js)
         self.assertIn("validateColor", self.app_js)
         self.assertIn('refs.color.addEventListener("input"', self.app_js)
@@ -233,7 +235,8 @@ class MarinQrStaticTests(unittest.TestCase):
         self.assertIn("values.length === 1 && values[0] === value", page_mode)
         self.assertIn('isOn("simply", "qr")', page_mode)
         self.assertIn('isOn("dest", "any")', page_mode)
-        self.assertIn('<script src="assets/page-mode.js"></script>', self.html)
+        # Deferred, and just before the shell, which shows the page once its header is drawn.
+        self.assertIn('<script src="assets/page-mode.js" defer></script>\n    <script src="vendor/marinos/marinos.js" defer></script>', self.html)
         for source in (self.app_js, self.stats_js):
             self.assertIn("document.documentElement.dataset", source)
             self.assertNotIn('"simply"', source)
