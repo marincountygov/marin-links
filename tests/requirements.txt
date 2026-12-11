@@ -2,8 +2,8 @@
 # Then install the browser once: python -m playwright install chromium
 # (on a bare Linux machine: python -m playwright install --with-deps chromium)
 playwright==1.65.2
-numpy
-opencv-python-headless
+numpy==2.3.5
+opencv-python-headless==4.13.0.92
 # Optional: a stronger QR reader than OpenCV. It needs the system zbar library
 # (apt install libzbar0, brew install zbar). The tests work without it.
-# pyzbar
+# pyzbar==0.1.9
