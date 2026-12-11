@@ -68,6 +68,12 @@ bash -n "$ROOT_DIR/scripts/check.sh"
 "$PYTHON" "$ROOT_DIR/scripts/sync-security-meta.py" --check
 "$PYTHON" "$ROOT_DIR/tests/validate_template.py"
 "$PYTHON" "$ROOT_DIR/tests/test_security_meta.py"
+# Outside code must be on the approved list (marin-digital-standards/security/dependencies.md). GitHub runs this on every pull request too.
+if [[ -f "$ROOT_DIR/../marin-app-shell/scripts/audit-dependencies.py" && -f "$ROOT_DIR/../marin-digital-standards/security/approved-dependencies.json" ]]; then
+  "$PYTHON" "$ROOT_DIR/../marin-app-shell/scripts/audit-dependencies.py" "$ROOT_DIR" --fail
+else
+  printf 'SKIP: marin-app-shell and marin-digital-standards are not next to this repo; outside code was not checked.\n' >&2
+fi
 "$PYTHON" "$ROOT_DIR/vendor/marinos/audit-buttons.py" "$ROOT_DIR" --fail
 # Lists copy, download, file reading and upload code the app does itself; it must list nothing.
 "$PYTHON" "$ROOT_DIR/vendor/marinos/audit-shared-helpers.py" "$ROOT_DIR" --fail
