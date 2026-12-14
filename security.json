@@ -63,8 +63,7 @@
         "https://l.marinhhs.org",
         "https://marincountygov.github.io/marin-brand/brands.json",
         "https://marincountygov.github.io/marin-os/catalog.json",
-        "https://marincountygov.github.io/marin-os/data/lighthouse.json",
-        "https://marincountygov.github.io/marin-os/data/tech.json",
+        "https://marincountygov.github.io/marin-data/data/",
         "https://api.github.com"
       ],
       "object-src": [
@@ -92,8 +91,7 @@
     "acceptsUserSubmittedContent": true,
     "externalDataSources": [
       "https://marincountygov.github.io/marin-os/catalog.json",
-      "https://marincountygov.github.io/marin-os/data/lighthouse.json",
-      "https://marincountygov.github.io/marin-os/data/tech.json",
+      "https://marincountygov.github.io/marin-data/data/",
       "https://api.github.com",
       "https://l.marinhhs.org/s/api/v1/"
     ]
