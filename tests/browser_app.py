@@ -905,7 +905,7 @@ def run(screenshots: Path | None = None) -> None:
             check_stats(context, base_url, folder)
             check_small_screen_and_dark(browser, base_url, screenshots)
             # The last one is logged by the "too long for a QR code" check.
-            ignorable = ("localhost:8935", "loadScore", "loadTech", "code length overflow")
+            ignorable = ("localhost:8050", "loadScore", "loadTech", "code length overflow")
             real = [p for p in problems if not any(token in p for token in ignorable)]
             require(not real, f"Unexpected browser problems: {real}")
             context.close()
