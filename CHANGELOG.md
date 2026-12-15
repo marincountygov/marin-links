@@ -12,6 +12,7 @@ All notable changes to Marin Links are documented here.
 
 ### Changed
 
+- The tests read QR codes back with OpenCV alone. It read every test code that a second reader (pyzbar) did, so pyzbar and the ZBar system library are gone.
 - "Which websites can I use?" is now "Official Marin County websites" and sits right below the web address.
 - The `?dest=any` page no longer shows the Create and Stats tabs or Length. Its links are always Long.
 - The page no longer moves as the form loads: the switched-off Background choice is hidden in the page itself, and the line on the `?dest=any` page is there from the start.

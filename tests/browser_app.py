@@ -15,10 +15,6 @@ import xml.etree.ElementTree as ET
 
 import cv2
 import numpy as np
-try:
-    from pyzbar.pyzbar import decode as zbar_decode
-except ImportError:  # OpenCV remains as a fallback.
-    zbar_decode = None
 
 from browser_smoke import (
     DATA_URL, EMPTY_DATA, PULLS,
@@ -59,16 +55,12 @@ def corner_alpha(png: bytes) -> int:
 
 
 def decode_qr(png: bytes) -> str:
-    """Read a QR code with zbar when it is installed, else with OpenCV.
+    """Read a QR code with OpenCV, the one reader the tests use. It read every case that a second reader did.
 
     OpenCV's detector is picky about small images and tight margins, and it differs between builds, so it gets a
     few tries: the image as is, with a wider white margin, and scaled up with hard edges.
     """
     image = composite_on_white(read_png(png))
-    if zbar_decode is not None:
-        decoded = zbar_decode(image)
-        if decoded:
-            return decoded[0].data.decode("utf-8")
     detectors = [cv2.QRCodeDetector()]
     if hasattr(cv2, "QRCodeDetectorAruco"):
         detectors.append(cv2.QRCodeDetectorAruco())

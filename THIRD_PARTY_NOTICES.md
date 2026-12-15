@@ -2,7 +2,7 @@
 
 ## Marin App Shell
 
-This app vendors Marin App Shell 1.12.2 under `vendor/marinos/`. Its release manifest records the shell version, Marin UI baseline, companion icons, file sizes, and SHA-256 hashes.
+This app vendors the complete, unmodified Marin App Shell distribution in `vendor/marinos/`. Its version, Marin UI baseline, and release-file hashes are recorded in `vendor/marinos/manifest.json`.
 
 Retain the notices distributed with that release:
 
