@@ -62,8 +62,7 @@ The browser workflow test needs:
 - Python 3.9 or newer;
 - Playwright for Python;
 - Chromium or Chrome;
-- OpenCV (`cv2`) and NumPy;
-- `pyzbar` plus the system ZBar library for the most reliable decode check. OpenCV is the fallback decoder.
+- OpenCV (`cv2`) and NumPy, which read the QR codes back.
 
 Install the packages with `python -m pip install -r tests/requirements.txt` and the browser with `python -m playwright install chromium`; `scripts/check.sh` tells you which one is missing. The in-memory Short workflow draws SVG exports in the browser, so it needs nothing extra. It mocks capability, creation, and Stats requests; it never sends a live POST or opens a live Short URL. The tests cover exact v0.4.5 JSON and headers, 200/201 replay handling, lost responses, temporary failures, rate limits, partial batches, strict returned URLs, and separate overall/per-code reports. The in-memory shell fixture does not verify HTTP asset loading, defer timing, home-link document reload, same-origin CSP loading, or Referer delivery. Run the full local-HTTP suite before release.
 
