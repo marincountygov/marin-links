@@ -549,7 +549,7 @@
 /* Stats */
 .ml-stats-controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
   gap: 1rem;
 }
 
@@ -560,26 +560,24 @@
   margin: 1rem 0;
 }
 
-.ml-stats-grid canvas {
-  max-height: 320px;
-}
-
 .ml-stats-grid .app-card > h3 {
   margin-top: 0;
 }
 
-.ml-stats-empty {
-  margin: 0;
+/* Hold each chart's space until the shared chart code has drawn it, so the cards below do not jump.
+   The heights are about what a drawn chart takes on a phone. */
+.ml-stats-grid [data-chart-title]:empty {
+  min-height: 12rem;
 }
 
-.ml-chart-download {
-  display: flex;
-  margin: 0.75rem auto 0;
+.ml-stats-grid #stats-daily-chart:empty,
+.ml-stats-grid #stats-short-daily-chart:empty {
+  min-height: 20rem;
 }
 
 .ml-stats-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
   gap: 1rem;
   margin-top: 1rem;
 }
@@ -607,7 +605,7 @@
 
 .qr-tracking-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
   gap: 0 1rem;
 }
 

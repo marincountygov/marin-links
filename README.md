@@ -103,7 +103,6 @@ assets/
 vendor/
   marinos/                 Pinned Marin App Shell
   qrcode/                  Local QR matrix library and license files
-  chart.min.js             Local Chart.js and its license
 index.html                 App workflow and plain-language content
 marin.yml                  MarinOS project metadata
 security.json              Machine-readable security configuration

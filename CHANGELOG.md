@@ -12,6 +12,7 @@ All notable changes to Marin Links are documented here.
 
 ### Changed
 
+- Stats charts are drawn by the shell's shared chart code instead of Chart.js. Each chart says its result in a sentence, has a Data table and a readout for the arrow keys, and has Copy, Download and Fullscreen under its heading, in place of the single PNG button. Chart.js is no longer shipped.
 - The tests read QR codes back with OpenCV alone. It read every test code that a second reader (pyzbar) did, so pyzbar and the ZBar system library are gone.
 - "Which websites can I use?" is now "Official Marin County websites" and sits right below the web address.
 - The `?dest=any` page no longer shows the Create and Stats tabs or Length. Its links are always Long.

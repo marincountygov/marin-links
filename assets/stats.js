@@ -1,15 +1,13 @@
 /*
  * Marin Links tabs and Stats
  * The Stats tab reads the County tracker's public, read-only API and draws
- * charts with the local Chart.js bundle. Public reports contain aggregate
- * counts only; no personal visitor records are requested.
+ * its charts with the shell's shared chart code (marinChart). Public reports
+ * contain aggregate counts only; no personal visitor records are requested.
  */
 
 (() => {
   "use strict";
 
-  const COLOR = "#0777cf";
-  const COLOR_SECOND = "#e5b53b";
   const TOP_LIMIT = 10;
   const SUPPRESSED_MESSAGE = "Too few visits to show.";
   const EMPTY_MESSAGE = "No visits in this time.";
@@ -28,8 +26,7 @@
     report: "tracked",
     shortCode: "",
     shortBase: window.MarinLinksTracker?.serverRoot || "",
-    shortLast: null,
-    charts: {}
+    shortLast: null
   };
 
   let refs;
@@ -299,7 +296,6 @@
       refs.csv.disabled = true;
       refs.status.hidden = false;
       refs.status.textContent = "Short URL stats could not load. Try again later.";
-      Object.keys(state.charts).forEach(destroyChart);
     }
   }
 
@@ -336,12 +332,10 @@
       redirects: row.visits,
       estimated_daily_unique_ips: 0
     }));
-    renderLineChart("daily", refs.dailyCanvas, summaryRows, false, false);
-    ["links", "via", "parameter", "browsers"].forEach(destroyChart);
+    renderLineChart(refs.dailyChart, summaryRows, false, false);
 
     refs.shortDetail.hidden = !code;
     refs.shortDetailData.hidden = true;
-    destroyChart("shortDaily");
     if (code) {
       if (detailState === "suppressed") {
         refs.shortDetailStatus.textContent = SUPPRESSED_MESSAGE;
@@ -360,7 +354,8 @@
           redirects: row.visits,
           estimated_daily_unique_ips: 0
         }));
-        renderLineChart("shortDaily", refs.shortDailyCanvas, detailRows, false, false);
+        // The table of daily visits sits right under this chart, so the chart leaves out its own.
+        renderLineChart(refs.shortDailyChart, detailRows, false, false, { table: false });
         populateShortDailyTable(data.daily || []);
         populateShortTable(refs.shortBrowsers, data.browsers || [], (row) => row.browser || "Unknown");
         populateShortTable(refs.shortCountries, data.countries || [], (row) => row.country || "Unknown");
@@ -442,7 +437,6 @@
     refs.grid.hidden = false;
     refs.shortDetail.hidden = true;
     refs.shortDetailData.hidden = true;
-    destroyChart("shortDaily");
     refs.kpiLinksLabel.textContent = "Links";
     refs.kpiVisitorsLabel.textContent = "Estimated visitors";
     refs.viaCard.hidden = false;
@@ -457,16 +451,14 @@
 
     const dailyRows = daily.data || [];
     renderLineChart(
-      "daily",
-      refs.dailyCanvas,
+      refs.dailyChart,
       dailyRows,
       daily.meta?.suppressed
     );
 
     refs.linksCard.hidden = Boolean(refs.link.value);
     renderBarChart(
-      "links",
-      refs.linksCanvas,
+      refs.linksChart,
       (links.data?.items || [])
         .filter((item) => item.redirects > 0)
         .sort((a, b) => b.redirects - a.redirects)
@@ -478,15 +470,13 @@
     renderParameterChart();
 
     renderBarChart(
-      "via",
-      refs.viaCanvas,
+      refs.viaChart,
       (state.last.via.data || []).map((entry) => [VIA_LABELS[entry.value] || entry.value, entry.redirects]),
       state.last.via.meta?.suppressed
     );
 
     renderBarChart(
-      "browsers",
-      refs.browsersCanvas,
+      refs.browsersChart,
       (agents.data || []).slice(0, TOP_LIMIT).map((entry) => [entry.label, entry.redirects]),
       agents.meta?.suppressed
     );
@@ -503,144 +493,59 @@
       .slice(0, TOP_LIMIT)
       .map((entry) => [entry.value ? valueLabel(refs.parameter.value, entry.value) : "(empty)", entry.redirects]);
     renderBarChart(
-      "parameter",
-      refs.parameterCanvas,
+      refs.parameterChart,
       hasParameters ? entries : [],
       values?.meta?.suppressed,
       hasParameters ? EMPTY_MESSAGE : "No tracking details have been used yet."
     );
   }
 
-  // Chart.js draws its own text and grid, so give it the page's colors.
-  function applyChartTheme() {
-    if (typeof Chart === "undefined") return;
-    Chart.defaults.color = getComputedStyle(document.body).color;
-    const card = refs.grid.querySelector(".app-card");
-    if (card) Chart.defaults.borderColor = getComputedStyle(card).borderTopColor;
+  // Every chart comes from the shell's shared chart code, which writes the sentence under it, its Data table and its
+  // readout from the numbers, and draws it again when its size or the color scheme changes. Drawing it again with new
+  // numbers updates the same chart. A chart with nothing to show says why (too few visits, or none).
+  function drawChart(element, spec, message = EMPTY_MESSAGE) {
+    if (!element || !window.marinChart) return;
+    Promise.resolve(window.marinChart(element, {
+      title: element.dataset.chartTitle,
+      axis: element.dataset.chartAxis,
+      format: "number",
+      emptyText: message,
+      ...spec
+    })).catch(() => {
+      refs.status.textContent = "The charts could not load. Try again later.";
+      refs.status.hidden = false;
+    });
   }
 
-  function chartImage(canvas) {
-    const out = document.createElement("canvas");
-    out.width = canvas.width;
-    out.height = canvas.height;
-    const context = out.getContext("2d");
-    context.fillStyle = getComputedStyle(canvas.closest(".app-card")).backgroundColor;
-    context.fillRect(0, 0, out.width, out.height);
-    context.drawImage(canvas, 0, 0);
-    return out;
-  }
-
-  function describeChart(canvas, summary) {
-    const title = canvas.dataset.chartTitle || "Chart";
-    canvas.setAttribute("aria-label", summary ? `${title}. ${summary}` : title);
-  }
-
-  // Shows a short message instead of an empty chart.
-  function setChartMessage(canvas, message) {
-    const empty = canvas.parentElement.querySelector(".ml-stats-empty");
-    const download = canvas.parentElement.querySelector(".ml-chart-download");
-    canvas.hidden = Boolean(message);
-    if (download) download.hidden = Boolean(message);
-    empty.textContent = message || "";
-    empty.hidden = !message;
-  }
-
-  function destroyChart(key) {
-    if (!state.charts[key]) return;
-    state.charts[key].destroy();
-    state.charts[key] = null;
-  }
-
-  function renderLineChart(key, canvas, rows, suppressed, withUnique = true) {
+  function renderLineChart(element, rows, suppressed, withUnique = true, options = {}) {
     const total = rows.reduce((sum, row) => sum + row.redirects, 0);
     if (suppressed || total === 0) {
-      destroyChart(key);
-      describeChart(canvas, suppressed ? SUPPRESSED_MESSAGE : EMPTY_MESSAGE);
-      setChartMessage(canvas, suppressed ? SUPPRESSED_MESSAGE : EMPTY_MESSAGE);
+      drawChart(element, { kind: "line", labels: [], series: [], ...options }, suppressed ? SUPPRESSED_MESSAGE : EMPTY_MESSAGE);
       return;
     }
-    setChartMessage(canvas, "");
-
     const labels = rows.map((row) => new Date(`${row.date}T00:00:00Z`).toLocaleDateString([], {
       month: "short",
       day: "numeric",
       timeZone: "UTC"
     }));
-    const visits = rows.map((row) => row.redirects);
-    const peak = visits.indexOf(Math.max(...visits));
-    describeChart(canvas, `${total} visits, peaking at ${visits[peak]} on ${labels[peak]}.`);
-
-    const data = {
+    drawChart(element, {
+      kind: "line",
       labels,
-      datasets: [
-        { label: "Visits", data: visits, borderColor: COLOR, backgroundColor: COLOR, tension: 0 },
-        ...(withUnique ? [{
-          label: "Estimated visitors",
-          data: rows.map((row) => row.estimated_daily_unique_ips),
-          borderColor: COLOR_SECOND,
-          backgroundColor: COLOR_SECOND,
-          tension: 0
-        }] : [])
-      ]
-    };
-    if (state.charts[key]) {
-      state.charts[key].data = data;
-      state.charts[key].update();
-      return;
-    }
-    applyChartTheme();
-    state.charts[key] = new Chart(canvas, {
-      type: "line",
-      data,
-      options: {
-        responsive: true,
-        plugins: { legend: { display: true } },
-        scales: { y: { ticks: { precision: 0 }, beginAtZero: true } }
-      }
+      series: [
+        { name: "Visits", values: rows.map((row) => row.redirects) },
+        ...(withUnique ? [{ name: "Estimated visitors", values: rows.map((row) => row.estimated_daily_unique_ips) }] : [])
+      ],
+      ...options
     });
   }
 
-  function renderBarChart(key, canvas, entries, suppressed, emptyMessage = EMPTY_MESSAGE) {
-    if (suppressed || entries.length === 0) {
-      destroyChart(key);
-      const message = suppressed ? SUPPRESSED_MESSAGE : emptyMessage;
-      describeChart(canvas, message);
-      setChartMessage(canvas, message);
-      return;
-    }
-    setChartMessage(canvas, "");
-    describeChart(canvas, `Top: ${entries[0][0]} with ${entries[0][1]}, of ${entries.length} shown.`);
-
-    const data = {
-      labels: entries.map(([label]) => label),
-      datasets: [{ data: entries.map(([, count]) => count), backgroundColor: COLOR }]
-    };
-    if (state.charts[key]) {
-      state.charts[key].data = data;
-      state.charts[key].update();
-      return;
-    }
-    applyChartTheme();
-    state.charts[key] = new Chart(canvas, {
-      type: "bar",
-      data,
-      options: {
-        indexAxis: "y",
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: { x: { ticks: { precision: 0 } } }
-      }
-    });
-  }
-
-  function downloadChartPng(key) {
-    const chart = state.charts[key];
-    if (!chart) return;
-    const title = chart.canvas.dataset.chartTitle || "Chart";
-    chartImage(chart.canvas).toBlob((blob) => {
-      if (!blob) return;
-      marinDownload({ content: blob, name: `marin-links-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.png` });
-    }, "image/png");
+  function renderBarChart(element, entries, suppressed, emptyMessage = EMPTY_MESSAGE) {
+    const empty = suppressed || entries.length === 0;
+    drawChart(element, {
+      kind: "bars",
+      labels: empty ? [] : entries.map(([label]) => label),
+      series: empty ? [] : [{ name: "Visits", values: entries.map(([, count]) => count) }]
+    }, suppressed ? SUPPRESSED_MESSAGE : emptyMessage);
   }
 
   // ---- CSV ----
@@ -719,13 +624,6 @@
     marinDownload({ content: buildCsv(), name: `marin-links-stats-${utcDate()}.csv` });
   }
 
-  function rebuildCharts() {
-    if (!state.last && !state.shortLast) return;
-    Object.keys(state.charts).forEach(destroyChart);
-    if (state.report === "short" && state.shortLast) renderShortStats();
-    else if (state.last) renderStats();
-  }
-
   function bindStats() {
     refs.report.addEventListener("change", () => {
       state.report = refs.report.value === "short" ? "short" : "tracked";
@@ -749,11 +647,6 @@
     refs.agency.addEventListener("change", () => void loadStats());
     refs.csv.addEventListener("click", downloadCsv);
     refs.parameter.addEventListener("change", () => void loadParameterValues());
-    refs.panelStats.querySelectorAll("[data-chart-download]").forEach((button) => {
-      button.addEventListener("click", () => downloadChartPng(button.dataset.chartDownload));
-    });
-    // Existing charts keep their old colors, so rebuild them when the page theme changes.
-    window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", rebuildCharts);
   }
 
   function start() {
@@ -778,7 +671,7 @@
       shortDetailData: byId("stats-short-detail-data"),
       shortKpiVisits: byId("stats-short-kpi-visits"),
       shortKpiVisitors: byId("stats-short-kpi-visitors"),
-      shortDailyCanvas: byId("stats-short-daily-chart"),
+      shortDailyChart: byId("stats-short-daily-chart"),
       shortDaily: byId("stats-short-daily"),
       shortBrowsers: byId("stats-short-browsers"),
       shortCountries: byId("stats-short-countries"),
@@ -791,7 +684,7 @@
       link: byId("stats-link"),
       agency: byId("stats-agency"),
       csv: byId("stats-csv"),
-      viaCanvas: byId("stats-via-chart"),
+      viaChart: byId("stats-via-chart"),
       parameter: byId("stats-parameter"),
       status: byId("stats-status"),
       kpis: byId("stats-kpis"),
@@ -801,10 +694,10 @@
       grid: byId("stats-grid"),
       linksCard: byId("stats-links-card"),
       note: byId("stats-note"),
-      dailyCanvas: byId("stats-daily-chart"),
-      linksCanvas: byId("stats-links-chart"),
-      parameterCanvas: byId("stats-parameter-chart"),
-      browsersCanvas: byId("stats-browsers-chart")
+      dailyChart: byId("stats-daily-chart"),
+      linksChart: byId("stats-links-chart"),
+      parameterChart: byId("stats-parameter-chart"),
+      browsersChart: byId("stats-browsers-chart")
     };
     if (!refs.tabs || !refs.panelStats || !window.MarinLinksTracker) return;
 

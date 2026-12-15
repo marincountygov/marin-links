@@ -91,7 +91,6 @@ class MarinQrStaticTests(unittest.TestCase):
         self.assertEqual(parser.scripts, [
             "assets/page-mode.js",
             "vendor/marinos/marinos.js",
-            "vendor/chart.min.js",
             "vendor/qrcode/qrcode.js",
             "assets/tracker-config.js",
             "assets/agencies.js",

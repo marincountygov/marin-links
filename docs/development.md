@@ -15,7 +15,7 @@ Open `http://127.0.0.1:8765/`. No application build step is required.
 - `index.html`: workflow markup and user-facing content.
 - `assets/app.js`: Create tab. URL validation, tracking fields, QR and link output, many links, print size help, downloads.
 - `assets/page-mode.js`: reads `?simply=qr` and `?dest=any` before the page is drawn.
-- `assets/stats.js`: tabs and the Stats tab. Read-only report requests, Chart.js charts, CSV, and shared Stats links.
+- `assets/stats.js`: tabs and the Stats tab. Read-only report requests, charts drawn with the shell's shared chart code (`marinChart`), CSV, and shared Stats links.
 - `assets/tracker-config.js`: trusted server root, application source path, and derived routes.
 - `assets/short-links-api.js`: Marin Links Server v0.4.5 capability, creation, response-validation, and retry-key adapter.
 - `assets/presets.js`: saved campaigns and the backup list of Marin logos. Add a saved campaign here.
@@ -24,7 +24,7 @@ Open `http://127.0.0.1:8765/`. No application build step is required.
 - `assets/authorized-domains.js`: destination policy.
 - `assets/qr-image.js`: local logo preparation and transparent-edge trimming.
 - `assets/qr-safety.js`: QR structure mapping, automatic sizing, checking, and rendering.
-- `vendor/qrcode/`: reviewed local QR dependency. `vendor/chart.min.js`: local Chart.js.
+- `vendor/qrcode/`: reviewed local QR dependency.
 - `vendor/marinos/`: installed App Shell release; do not edit.
 
 ## Change the allowlist

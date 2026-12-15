@@ -14,7 +14,6 @@
     <link rel="stylesheet" href="assets/app.css">
     <script src="assets/page-mode.js" defer></script>
     <script src="vendor/marinos/marinos.js" defer></script>
-    <script src="vendor/chart.min.js" defer></script>
     <script src="vendor/qrcode/qrcode.js" defer></script>
     <script src="assets/tracker-config.js" defer></script>
     <script src="assets/agencies.js" defer></script>
@@ -431,43 +430,38 @@
           </div>
 
           <div class="ml-stats-grid" id="stats-grid" hidden>
-            <section class="app-card">
+            <section class="app-card" id="stats-daily-card">
               <h3>Visits over time</h3>
-              <canvas id="stats-daily-chart" role="img" data-chart-title="Visits over time" aria-label="Visits over time"></canvas>
-              <p class="app-help-text ml-stats-empty" hidden></p>
-              <button type="button" class="action-button ml-chart-download" data-chart-download="daily" aria-label="Download visits chart as PNG" title="Download visits chart as PNG" data-icon="download"></button>
+              <marin-actions context="chart" for="#stats-daily-card" expand="#stats-daily-card" item="the visits over time chart" file-name="Marin Links - Visits over time"></marin-actions>
+              <div id="stats-daily-chart" data-chart-title="Visits over time" data-chart-axis="Day"></div>
             </section>
 
             <section class="app-card" id="stats-via-card">
               <h3>QR codes and links</h3>
-              <canvas id="stats-via-chart" role="img" data-chart-title="QR codes and links" aria-label="QR codes and links"></canvas>
-              <p class="app-help-text ml-stats-empty" hidden></p>
-              <button type="button" class="action-button ml-chart-download" data-chart-download="via" aria-label="Download QR codes and links chart as PNG" title="Download QR codes and links chart as PNG" data-icon="download"></button>
+              <marin-actions context="chart" for="#stats-via-card" expand="#stats-via-card" item="the QR codes and links chart" file-name="Marin Links - QR codes and links"></marin-actions>
+              <div id="stats-via-chart" data-chart-title="QR codes and links" data-chart-axis="Kind"></div>
             </section>
 
             <section class="app-card" id="stats-links-card">
               <h3>Top links</h3>
-              <canvas id="stats-links-chart" role="img" data-chart-title="Top links" aria-label="Top links"></canvas>
-              <p class="app-help-text ml-stats-empty" hidden></p>
-              <button type="button" class="action-button ml-chart-download" data-chart-download="links" aria-label="Download links chart as PNG" title="Download links chart as PNG" data-icon="download"></button>
+              <marin-actions context="chart" for="#stats-links-card" expand="#stats-links-card" item="the top links chart" file-name="Marin Links - Top links"></marin-actions>
+              <div id="stats-links-chart" data-chart-title="Top links" data-chart-axis="Link"></div>
             </section>
 
             <section class="app-card" id="stats-parameter-card">
               <h3>Tracking details</h3>
+              <marin-actions context="chart" for="#stats-parameter-card" expand="#stats-parameter-card" item="the tracking details chart" file-name="Marin Links - Tracking details"></marin-actions>
               <div class="app-field">
                 <label for="stats-parameter">Show</label>
                 <select id="stats-parameter"></select>
               </div>
-              <canvas id="stats-parameter-chart" role="img" data-chart-title="Tracking details" aria-label="Tracking details"></canvas>
-              <p class="app-help-text ml-stats-empty" hidden></p>
-              <button type="button" class="action-button ml-chart-download" data-chart-download="parameter" aria-label="Download tracking details chart as PNG" title="Download tracking details chart as PNG" data-icon="download"></button>
+              <div id="stats-parameter-chart" data-chart-title="Tracking details" data-chart-axis="Value"></div>
             </section>
 
             <section class="app-card" id="stats-browsers-card">
               <h3>Browsers</h3>
-              <canvas id="stats-browsers-chart" role="img" data-chart-title="Browsers" aria-label="Browsers"></canvas>
-              <p class="app-help-text ml-stats-empty" hidden></p>
-              <button type="button" class="action-button ml-chart-download" data-chart-download="browsers" aria-label="Download browsers chart as PNG" title="Download browsers chart as PNG" data-icon="download"></button>
+              <marin-actions context="chart" for="#stats-browsers-card" expand="#stats-browsers-card" item="the browsers chart" file-name="Marin Links - Browsers"></marin-actions>
+              <div id="stats-browsers-chart" data-chart-title="Browsers" data-chart-axis="Browser"></div>
             </section>
           </div>
 
@@ -486,12 +480,11 @@
                 </div>
               </div>
               <div class="ml-stats-grid ml-short-detail-grid">
-                <section class="app-card">
+                <section class="app-card" id="stats-short-daily-card">
                   <h4>Visits over time</h4>
-                  <canvas id="stats-short-daily-chart" role="img" data-chart-title="One Short URL visits over time" aria-label="One Short URL visits over time"></canvas>
-                  <p class="app-help-text ml-stats-empty" hidden></p>
-                  <button type="button" class="action-button ml-chart-download" data-chart-download="shortDaily" aria-label="Download one Short URL visits chart as PNG" title="Download one Short URL visits chart as PNG" data-icon="download"></button>
-                  <div class="app-table-wrap ml-short-daily-table">
+                  <marin-actions context="chart" for="#stats-short-daily-card" expand="#stats-short-daily-card" item="the one Short URL visits over time chart" file-name="Marin Links - One Short URL visits over time"></marin-actions>
+                  <div id="stats-short-daily-chart" data-chart-title="One Short URL visits over time" data-chart-axis="Day"></div>
+                  <div class="app-table-wrap ml-short-daily-table" role="region" tabindex="0" aria-label="Daily visits for this Short URL">
                     <table>
                       <caption>Daily visits for this Short URL</caption>
                       <thead><tr><th scope="col">Date</th><th scope="col">Visits</th></tr></thead>
@@ -499,9 +492,9 @@
                     </table>
                   </div>
                 </section>
-                <div><h4>Browsers</h4><div class="app-table-wrap"><table><thead><tr><th scope="col">Browser</th><th scope="col">Visits</th></tr></thead><tbody id="stats-short-browsers"></tbody></table></div></div>
-                <div><h4>Countries</h4><div class="app-table-wrap"><table><thead><tr><th scope="col">Country</th><th scope="col">Visits</th></tr></thead><tbody id="stats-short-countries"></tbody></table></div></div>
-                <div><h4>Approximate cities</h4><div class="app-table-wrap"><table><thead><tr><th scope="col">City / region</th><th scope="col">Visits</th></tr></thead><tbody id="stats-short-cities"></tbody></table></div></div>
+                <div><h4>Browsers</h4><div class="app-table-wrap" role="region" tabindex="0" aria-label="Browsers"><table><thead><tr><th scope="col">Browser</th><th scope="col">Visits</th></tr></thead><tbody id="stats-short-browsers"></tbody></table></div></div>
+                <div><h4>Countries</h4><div class="app-table-wrap" role="region" tabindex="0" aria-label="Countries"><table><thead><tr><th scope="col">Country</th><th scope="col">Visits</th></tr></thead><tbody id="stats-short-countries"></tbody></table></div></div>
+                <div><h4>Approximate cities</h4><div class="app-table-wrap" role="region" tabindex="0" aria-label="Approximate cities"><table><thead><tr><th scope="col">City / region</th><th scope="col">Visits</th></tr></thead><tbody id="stats-short-cities"></tbody></table></div></div>
               </div>
             </div>
           </section>

@@ -24,9 +24,3 @@ Marin Links vendors the QR matrix implementation known as **QRCode for JavaScrip
 The source copy was obtained from the QR component vendored by `qrcode-terminal` 0.12.0. That source package is Apache 2.0 and includes the QR component's MIT notice. Marin Links retains the complete source-package notice in `vendor/qrcode/SOURCE-PACKAGE-LICENSE.txt` in addition to the MIT license.
 
 The local bundle adds a small module loader and exposes `window.MarinQrCode`. Marin QR 0.1.1 and later expose the component's Reed-Solomon block table and QR utility module so the app can inspect the generated QR structure and apply its local center-image safety gate. The QR algorithms themselves are unchanged. The bundle makes no runtime network request.
-
-## Chart.js
-
-- Chart.js 4.5.1 — MIT License
-
-Vendored Chart.js bundle (`vendor/chart.min.js`) is used for rendering stats charts. See `vendor/CHART_LICENSE.md`.
