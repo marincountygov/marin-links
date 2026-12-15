@@ -802,9 +802,19 @@ def check_stats(context, base_url: str, folder: Path) -> None:
         require(page.locator("#stats-kpi-visits").text_content() == "10", "Visits number differs")
         require(page.locator("#stats-kpi-visitors").text_content() == "8", "Estimated visitors number differs")
         require(page.locator("#stats-kpi-links").text_content() == "2", "Links number differs")
-        page.wait_for_function("() => document.querySelector('#stats-via-chart').getAttribute('aria-label').includes('QR codes')")
-        require("QR codes" in page.locator("#stats-via-chart").get_attribute("aria-label"), "QR codes chart is empty")
-        require(page.locator("#stats-daily-chart").is_visible(), "Visits chart is hidden")
+        # Every chart is drawn by the shared chart code, with the same numbers as the tracker gave.
+        page.wait_for_function("() => document.querySelector('#stats-via-chart').marinChart?.data")
+        via = page.evaluate("() => document.querySelector('#stats-via-chart').marinChart.data")
+        require(via["labels"] == ["QR codes", "Links"] and via["series"][0]["values"] == [7, 3], f"QR codes chart differs: {via}")
+        daily = page.evaluate("() => document.querySelector('#stats-daily-chart').marinChart.data")
+        require([s["name"] for s in daily["series"]] == ["Visits", "Estimated visitors"] and daily["series"][0]["values"] == [4, 6], f"Visits chart differs: {daily}")
+        require(page.locator("#stats-daily-chart svg").is_visible(), "Visits chart is hidden")
+        require("Largest: QR codes at 7" in page.locator("#stats-via-chart").inner_text(), "The QR codes chart does not say its result")
+        # Each chart has Copy, Download and Fullscreen right under its heading; no button of the app's own.
+        for card in ("daily", "via", "links", "parameter", "browsers"):
+            group = page.locator(f"#stats-{card}-card > marin-actions[context=chart]")
+            require(group.count() == 1 and group.get_attribute("expand") == f"#stats-{card}-card" and not group.get_attribute("actions"), f"The {card} chart lacks its buttons")
+        require(page.locator("[data-chart-download], canvas[id^=stats-]").count() == 0, "An old chart button or canvas is left")
         options = page.locator("#stats-link option").all_text_contents()
         require(options[0] == "All links" and any("marincounty.gov/innovation" in o for o in options), "Link list differs")
         csv_path = download_to(page, "#stats-csv", folder, "stats.csv")

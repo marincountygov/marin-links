@@ -102,7 +102,7 @@ Reads the tracker's public API with `GET` requests only. Nothing about the perso
 
 - Controls: Time (7, 30, 90 days, or a year), Agency (departments only), Link.
 - Numbers: Visits, Estimated visitors, Links.
-- Charts (Chart.js, local): Visits over time, QR codes and links (from `via`), Top links, Tracking details (with a picker for which detail), Browsers. Each chart has a PNG download.
+- Charts (the shell's shared chart code): Visits over time, QR codes and links (from `via`), Top links, Tracking details (with a picker for which detail), Browsers. Each chart has Copy, Download and Fullscreen.
 - The agency choice uses the tracker's one filter. A number the tracker holds back shows "Too few visits to show."
 - **Download CSV:** one file with the period, agency, link, and a row per value for each section.
 - **Copy link:** copies an address with `view`, `period`, `agency`, `link`, and `detail`. The same address restores those choices when opened. The address bar follows the choices.
@@ -131,4 +131,4 @@ Phone scanning of a printed code is a manual check before release.
 
 ## Dependencies
 
-QRCode for JavaScript by Kazuhiko Arase (MIT), and Chart.js 4.5.1 (MIT), both vendored locally with their licenses.
+QRCode for JavaScript by Kazuhiko Arase (MIT), vendored locally with its license.

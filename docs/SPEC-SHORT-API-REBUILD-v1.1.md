@@ -231,7 +231,7 @@ Add a clearly labeled report type control within the existing Stats tab, such as
 - Load the **public aggregate** `GET /s/api/v1/short-links/summary?from=YYYY-MM-DD&to=YYYY-MM-DD[&traffic=...]` for the selected period.
 - Display `visits`, `estimated_daily_unique_ips`, `active_short_links`, and daily trend from the actual response. Note: the unique-IP metric is a **sum of per-code daily estimates** and can count the same IP across codes/days. `active_short_links` is a current registry count, not the number created in the selected period.
 - Provide an input to enter a **known short code or a complete short URL**. Normalize and validate that it belongs to the configured short URL base before calling `GET /s/api/v1/short-links/{code}/stats`. Do not attempt a public bulk catalogue or enumerate codes.
-- Per-code response supports date/traffic, visits, daily estimated unique IPs, daily counts, browser counts, country breakdowns, and approximate city/region rows. Use existing local Chart.js where useful, plus accessible tables; do not invent server-side agency, campaign, or arbitrary parameter filters for per-code endpoints that do not implement them.
+- Per-code response supports date/traffic, visits, daily estimated unique IPs, daily counts, browser counts, country breakdowns, and approximate city/region rows. Use the shell's shared charts (`marinChart`) where useful, plus accessible tables; do not invent server-side agency, campaign, or arbitrary parameter filters for per-code endpoints that do not implement them.
 - If the server returns `data: null` with `meta.suppressed: true`, show **Too few visits to show.** Treat 404 as an unavailable/unpublished short link without disclosing its private destination.
 - Include short report data in Stats CSV export, with no private destination URLs, raw User-Agents, IP identifiers, or undisclosed short-link listings.
 - Preserve shareable Stats URLs with a clear `report=tracked|short` selector and optional known `code`, in addition to the current period and tracked-report filters. Do not place secrets or individual visitor data in query parameters.
@@ -239,7 +239,7 @@ Add a clearly labeled report type control within the existing Stats tab, such as
 
 ## 10. Security, privacy, accessibility, and interoperability
 
-- Keep all application and QR libraries local, continue using the locally vendored MarinOS shell and Chart.js. No new runtime build step or external QR API.
+- Keep all application and QR libraries local, continue using the locally vendored MarinOS shell and its shared charts. No new runtime build step or external QR API.
 - Update `security.json` (the canonical CSP source) and regenerate the meta CSP using `scripts/sync-security-meta.py --write`. Remove the old tracker API host if no longer required; allow `connect-src` to `https://l.marinhhs.org` for JSON GET and POST. Do not enable arbitrary third-party `connect-src` destinations.
 - Update `SECURITY.md`, `README.md`, `AGENTS.md`, `CHANGELOG.md`, and description/security metadata: explicit short-link creation **sends the completed destination URL and selected marketing metadata to the County server**, and the server stores a private destination record. Long previews and QR images remain local. Avoid the old blanket assertion that destinations are never uploaded.
 - The server alone validates the destination allowlist, blocked hosts, request sizes, quota, Origin/source-path rules, and client IP. Do not represent `allowed_sources` as proof of staff identity. `?dest=any` does not relax server restrictions.
