@@ -21,6 +21,7 @@ except ImportError:  # OpenCV remains as a fallback.
     zbar_decode = None
 
 from browser_smoke import (
+    DATA_URL, EMPTY_DATA, PULLS,
     BRAND_CENTER_ROOT, BRAND_LIST, LINK_ID, ROOT, SERVER, TRACKER_API, configure, no_overflow, ready, require, serve,
 )
 
@@ -585,8 +586,8 @@ def check_logos(context, base_url: str, folder: Path) -> None:
             elif url.hostname == "marincountygov.github.io" and url.path == "/marin-os/catalog.json":
                 route.fulfill(status=200, content_type="application/json", body="[]",
                               headers={"Access-Control-Allow-Origin": "*"})
-            elif url.hostname == "api.github.com":
-                route.fulfill(status=200, content_type="application/json", body="[]",
+            elif route.request.url.startswith(DATA_URL):
+                route.fulfill(status=200, content_type="application/json", body=json.dumps(PULLS if "/updates/" in url.path else EMPTY_DATA),
                               headers={"Access-Control-Allow-Origin": "*"})
             elif not fulfill_app_data(route, brand_list=None):
                 route.abort()
