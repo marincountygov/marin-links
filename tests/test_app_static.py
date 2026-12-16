@@ -318,16 +318,16 @@ class MarinQrStaticTests(unittest.TestCase):
             "holiday-light-spectacular", "weather-together",
         ):
             self.assertIn(f'logoFile("{slug}")', presets)
-        self.assertIn("https://marincountygov.github.io/marin-brand/", presets)
+        self.assertIn('window.marinSite("marin-brand")', presets)
         self.assertFalse((ROOT / "assets/logos").exists())
         security = (ROOT / "security.json").read_text(encoding="utf-8")
         self.assertIn('"https://marincountygov.github.io/marin-brand/brands/"', security)
         self.assertIn('image.crossOrigin = "anonymous"', self.app_js)
         self.assertIn("a.name.localeCompare(b.name)", self.app_js)
         # The list comes from the Brand Center, with a backup list if it cannot be loaded.
-        self.assertIn('const BRAND_LIST = `${BRAND_CENTER}brands.json`;', presets)
+        self.assertIn('fetch(`${BRAND_CENTER}brands.json`', presets)
         self.assertIn("async function loadLogos()", presets)
-        self.assertIn("return LOGOS;", presets)
+        self.assertIn("return backupLogos();", presets)
         self.assertIn("brand.file.startsWith(`${BRAND_CENTER}brands/`)", presets)
         self.assertIn("void loadBrandLogos();", self.app_js)
         security = (ROOT / "security.json").read_text(encoding="utf-8")

@@ -9,12 +9,12 @@ import shutil
 import sys
 from urllib.parse import urlsplit
 
-from browser_smoke import ROOT, CATALOG, DATA_URL, EMPTY_DATA, PULLS, BRAND_CENTER_ROOT, TRACKER_API, fulfill_app_data, serve, ready, require
+from browser_smoke import ROOT, SITES, CATALOG, DATA_URL, EMPTY_DATA, PULLS, BRAND_CENTER_ROOT, TRACKER_API, fulfill_app_data, serve, ready, require
 
 API_URL = f"{DATA_URL}updates/marin-links.json"
-CATALOG_URL = "https://marincountygov.github.io/marin-os/catalog.json"
+CATALOG_URL = SITES["marin-os"] + "catalog.json"
 BLOCKED_URL = "https://blocked.example/security-probe"
-BLOCKED_CATALOG_URL = "https://marincountygov.github.io/not-the-catalog.json"
+BLOCKED_CATALOG_URL = SITES["marin-os"].rsplit("/", 2)[0] + "/not-the-catalog.json"
 BRAND_LIST_URL = BRAND_CENTER_ROOT + "brands.json"
 BRAND_LOGO_URL = BRAND_CENTER_ROOT + "brands/alpha-brand/assets/qr-code-logos/square.png"
 TRACKER_URL = TRACKER_API + "summary"

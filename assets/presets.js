@@ -46,11 +46,11 @@
   const labelFor = (parameter, value) => lookup(parameter, value)?.name || value;
   const codeFor = (parameter, value) => lookup(parameter, value)?.code || value;
 
-  const BRAND_CENTER = "https://marincountygov.github.io/marin-brand/";
-  const BRAND_LIST = `${BRAND_CENTER}brands.json`;
+  // The Brand Center's address comes from the MarinOS catalog (App Shell 3.15.0), read when it is needed.
+  const brandCenter = () => window.marinSite("marin-brand");
   const LIST_TIMEOUT_MS = 5000;
-  const logoFile = (slug) => `${BRAND_CENTER}brands/${slug}/assets/qr-code-logos/square.png`;
-  const LOGOS = [
+  const logoFile = (slug) => `${brandCenter()}brands/${slug}/assets/qr-code-logos/square.png`;
+  const backupLogos = () => [
     { value: "county-of-marin", name: "County of Marin", file: logoFile("county-of-marin") },
     { value: "engage-marin", name: "Engage Marin", file: logoFile("engage-marin") },
     { value: "fixitmarin", name: "FixItMarin", file: logoFile("fixitmarin") },
@@ -62,8 +62,9 @@
   async function loadLogos() {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), LIST_TIMEOUT_MS);
+    const BRAND_CENTER = brandCenter();
     try {
-      const response = await fetch(BRAND_LIST, { headers: { Accept: "application/json" }, signal: controller.signal });
+      const response = await fetch(`${BRAND_CENTER}brands.json`, { headers: { Accept: "application/json" }, signal: controller.signal });
       if (!response.ok) throw new Error(`The Brand Center answered ${response.status}.`);
       const data = await response.json();
       const list = (Array.isArray(data.brands) ? data.brands : [])
@@ -72,9 +73,9 @@
         // Only logo files from the Brand Center are used.
         .filter((brand) => brand.file.startsWith(`${BRAND_CENTER}brands/`))
         .sort((a, b) => a.name.localeCompare(b.name));
-      return list.length ? list : LOGOS;
+      return list.length ? list : backupLogos();
     } catch (error) {
-      return LOGOS;
+      return backupLogos();
     } finally {
       window.clearTimeout(timer);
     }
@@ -88,7 +89,7 @@
     sources: OPTIONS.sources,
     languages: OPTIONS.languages,
     contents: OPTIONS.contents || [],
-    logos: Object.freeze(LOGOS.map((entry) => Object.freeze(entry))),
+    get logos() { return Object.freeze(backupLogos().map((entry) => Object.freeze(entry))); },
     agencies: Object.freeze(AGENCIES.map((entry) => Object.freeze(entry))),
     campaigns: Object.freeze(CAMPAIGNS.map((entry) => Object.freeze(entry)))
   });
