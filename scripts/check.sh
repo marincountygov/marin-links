@@ -92,6 +92,8 @@ fi
 "$PYTHON" "$ROOT_DIR/vendor/marinos/audit-cards.py" "$ROOT_DIR" --fail
 # Heading levels, form field names and the main landmark (App Shell 2.11.0); it must list no problems.
 "$PYTHON" "$ROOT_DIR/vendor/marinos/audit-a11y.py" "$ROOT_DIR" --fail
+# Install and offline files (App Shell 3.16.0): sw.js, the manifest and icons must match marin.yml pwa: and the pages.
+"$PYTHON" "$ROOT_DIR/vendor/marinos/audit-pwa.py" "$ROOT_DIR" --fail
 # Every file marin-data gives this app is a copy. Skipped when marin-data is not next to this repo.
 if [[ -f "$ROOT_DIR/../marin-data/scripts/sync_copies.py" ]]; then
   "$PYTHON" "$ROOT_DIR/../marin-data/scripts/sync_copies.py" "$ROOT_DIR" --check
@@ -142,4 +144,12 @@ case "$BROWSER_MODE" in
     printf 'SKIP: Browser tests not requested; use --browser or --browser-in-memory.\n'
     ;;
 esac
+if [[ "$BROWSER_MODE" != "none" ]]; then
+  # Install, offline and updates, shared by every app (App Shell 3.16.2). axe-core comes from the shell next to this repo.
+  # An empty array is "unbound" under set -u in bash 3.2 (the bash macOS ships), so it is expanded only when it has items.
+  PWA_ARGS=()
+  AXE="$ROOT_DIR/../marin-app-shell/tests/vendor/axe-core/axe.min.js"
+  [[ -f "$AXE" ]] && PWA_ARGS+=(--axe "$AXE")
+  "$PYTHON" "$ROOT_DIR/vendor/marinos/browser-pwa.py" "$ROOT_DIR" ${PWA_ARGS[@]+"${PWA_ARGS[@]}"}
+fi
 printf 'Requested checks completed successfully.\n'

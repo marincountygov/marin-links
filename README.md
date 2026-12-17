@@ -139,6 +139,10 @@ The local QR matrix generator is based on **QRCode for JavaScript** by Kazuhiko 
 
 The local wrapper exposes the QR grid and Reed-Solomon block metadata needed by the center-image safety gate. The app does not load this library from a CDN. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
+## Home screen
+
+The app can be added to a phone's, tablet's or computer's home screen, where it opens in its own window. After one visit with a connection, its pages open offline, and a notice says what needs a connection. It comes from the shared App Shell (`pwa:` in `marin.yml`).
+
 ## Security and privacy
 
 Long link previews and QR files remain in the browser. Creating a Short link explicitly sends the completed destination, selected tracking details and source path to Marin Links Server. That server privately stores the destination. No API key, cookies, or persistent browser identifiers are used by Marin Links. People who open a link or scan a code are counted by the County tracker, which is the purpose of the app. The page's Content Security Policy blocks outside scripts and allows network requests only to the tracker's API, the Brand Center, and the shared MarinOS information sources. See [`SECURITY.md`](SECURITY.md) and [`security.json`](security.json).
