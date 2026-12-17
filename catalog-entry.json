@@ -1,0 +1,15 @@
+{
+  "id": "marin-links",
+  "name": "Marin Links",
+  "type": "app",
+  "url": "https://marincountygov.github.io/marin-links/",
+  "description": "Make links and QR codes for County websites",
+  "audience": "staff",
+  "status": "alpha",
+  "owner": "County of Marin",
+  "unlisted": true,
+  "icon": {
+    "viewBox": "0 0 24 24",
+    "markup": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>"
+  }
+}

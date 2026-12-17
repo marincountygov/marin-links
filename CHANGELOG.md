@@ -4,6 +4,7 @@ All notable changes to Marin Links are documented here.
 
 ## Unreleased
 
+- The app can be added to a phone's, tablet's or computer's home screen, and its pages open offline after one visit with a connection.
 ### Added
 
 - A simple QR code page at `?simply=qr`. It shows only the web address, the logo, and the finished code. The list of allowed websites appears only after one is refused.
